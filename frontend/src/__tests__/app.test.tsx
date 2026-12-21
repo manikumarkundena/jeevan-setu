@@ -28,18 +28,10 @@ vi.mock("@/lib/auth", () => ({
 }));
 
 describe("JeevanSetu Phase IV — Human-Readable Experience & Console Flows", () => {
-  it("renders grounded CareCompanionMascot with multi-pose character frames", () => {
-    const { container } = render(<MascotHeroStage />);
+  it("renders LivingParticleMascot in hero with accessible fallback and zero raw enums", () => {
+    render(<MascotHeroStage />);
     const img = screen.getByRole("img", { name: /JeevanSetu Care Companion/i });
     expect(img).toHaveAttribute("src", "/images/mascot/idle.png");
-    const srcs = Array.from(container.querySelectorAll("img")).map((el) =>
-      el.getAttribute("src")
-    );
-    expect(srcs).toContain("/images/mascot/welcome.png");
-    expect(srcs).toContain("/images/mascot/writing.png");
-    expect(srcs).toContain("/images/mascot/thinking.png");
-    expect(srcs).toContain("/images/mascot/blink.png");
-    expect(srcs).toContain("/images/mascot/focused.png");
     expect(screen.getByText(/Care Journey/i)).toBeInTheDocument();
     expect(screen.queryByText(/PENDING_APPROVAL/i)).not.toBeInTheDocument();
   });

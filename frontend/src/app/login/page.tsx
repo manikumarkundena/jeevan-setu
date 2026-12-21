@@ -18,7 +18,7 @@ import { useAuth } from "@/lib/auth";
 import { ApiError } from "@/lib/api";
 import { BrandLogo, Button } from "@/components/ui/Primitives";
 import { EASE_PREMIUM, MOTION_DURATION } from "@/components/motion/MotionPrimitives";
-import { CareCompanionMascot } from "@/components/landing/CareCompanionMascot";
+import { LivingParticleMascot } from "@/components/particles/LivingParticleMascot";
 
 const DEMO_ACCOUNTS = [
   {
@@ -178,10 +178,12 @@ export default function LoginPage() {
             </div>
           </motion.div>
 
-          <CareCompanionMascot
-            oneShotWelcome
-            sizeClass="h-[280px] sm:h-[360px] lg:h-[56vh] lg:max-h-[540px] drop-shadow-[0_28px_40px_rgba(0,0,0,0.34)]"
-            showShadow={false}
+          <LivingParticleMascot
+            shape="teddy"
+            desktopCount={22000}
+            hybridBackingOpacity={0.16}
+            darkSurface
+            className="h-[290px] w-[290px] sm:h-[360px] sm:w-[360px] lg:h-[52vh] lg:w-[52vh] lg:max-h-[500px] lg:max-w-[500px]"
           />
         </div>
 

@@ -15,7 +15,7 @@ import {
   MOTION_DURATION,
   useElementVisible,
 } from "@/components/motion/MotionPrimitives";
-import { CareCompanionMascot } from "@/components/landing/CareCompanionMascot";
+import { LivingParticleMascot } from "@/components/particles/LivingParticleMascot";
 import type { MascotState } from "@/components/landing/useNarrativeController";
 
 const JOURNEY_BEATS: Array<{ label: string; state: string; pct: number; mascot: MascotState }> = [
@@ -197,18 +197,18 @@ export function MascotHeroStage() {
 
       {/* Grounded Environmental Contact Shadow handled by CareCompanionMascot */}
 
-      {/* Grounded 3D Care Companion — Multi-Pose Sequence (Welcome Wave -> Writing Notes -> Idle Blink) */}
+      {/* Grounded GPU Multicoloured Particle Care Companion */}
       <motion.div
-        initial={{ y: 16 }}
+        initial={{ y: 12 }}
         animate={{ y: 0 }}
         transition={{ duration: MOTION_DURATION.cinematic, ease: EASE_PREMIUM }}
         className="relative z-10 flex justify-center"
       >
-        <CareCompanionMascot
-          state={currentBeat.mascot}
-          heroEntrySequence
-          sizeClass="h-[370px] sm:h-[510px] xl:h-[585px] drop-shadow-[0_26px_38px_rgba(16,63,51,0.22)]"
-          showShadow
+        <LivingParticleMascot
+          shape="teddy"
+          desktopCount={28000}
+          hybridBackingOpacity={0.14}
+          className="h-[360px] w-[360px] sm:h-[500px] sm:w-[500px] xl:h-[560px] xl:w-[560px]"
         />
       </motion.div>
 
