@@ -25,8 +25,7 @@ import {
   ScrollReveal,
 } from "@/components/motion/MotionPrimitives";
 import { MascotHeroStage } from "@/components/landing/MascotHeroStage";
-import { CareCompanionMascot } from "@/components/landing/CareCompanionMascot";
-import { AmbientParticleField } from "@/components/particles/AmbientParticleField";
+import { LivingParticleMascot } from "@/components/particles/LivingParticleMascot";
 import { ProblemFlowStory } from "@/components/landing/ProblemFlowStory";
 import { CareNetworkInteractive } from "@/components/landing/CareNetworkInteractive";
 import { UnifiedScenarioExperience } from "@/components/landing/UnifiedScenarioExperience";
@@ -351,15 +350,12 @@ export default function LandingPage() {
               </div>
 
               <div className="relative flex justify-center lg:col-span-4 lg:justify-end">
-                <AmbientParticleField
-                  darkSurface
-                  countDesktop={180}
-                  className="pointer-events-none absolute -inset-6 z-0"
-                />
-                <CareCompanionMascot
-                  state="farewell"
-                  sizeClass="h-[250px] sm:h-[305px] drop-shadow-[0_20px_30px_rgba(0,0,0,0.3)]"
-                  showShadow={false}
+                <LivingParticleMascot
+                  shape="teddy"
+                  behavior="welcome"
+                  poseSrc="/images/mascot/welcome.png"
+                  desktopCount={18000}
+                  className="h-[250px] w-[250px] sm:h-[310px] sm:w-[310px]"
                 />
               </div>
             </div>

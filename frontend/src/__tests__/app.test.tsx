@@ -28,17 +28,9 @@ vi.mock("@/lib/auth", () => ({
 }));
 
 describe("JeevanSetu Phase IV — Human-Readable Experience & Console Flows", () => {
-  it("renders hybrid MascotHeroStage with crisp multi-pose mascot and zero raw enums", () => {
+  it("renders 100% pure particle MascotHeroStage with zero solid image overlay", () => {
     const { container } = render(<MascotHeroStage />);
-    const img = screen.getByRole("img", { name: /JeevanSetu Care Companion/i });
-    expect(img).toHaveAttribute("src", "/images/mascot/idle.png");
-    const srcs = Array.from(container.querySelectorAll("img")).map((el) =>
-      el.getAttribute("src")
-    );
-    expect(srcs).toContain("/images/mascot/welcome.png");
-    expect(srcs).toContain("/images/mascot/writing.png");
-    expect(srcs).toContain("/images/mascot/thinking.png");
-    expect(srcs).toContain("/images/mascot/focused.png");
+    expect(container.querySelector('[data-pure-particles="true"]')).toBeInTheDocument();
     expect(screen.getByText(/WhatsApp check-in/i)).toBeInTheDocument();
     expect(screen.queryByText(/PENDING_APPROVAL/i)).not.toBeInTheDocument();
   });
@@ -86,7 +78,6 @@ describe("JeevanSetu Phase IV — Human-Readable Experience & Console Flows", ()
 
   it("validates redesigned login form, toggles password visibility, and expands demo workspace", async () => {
     render(<LoginPage />);
-    expect(screen.getByRole("img", { name: /JeevanSetu Care Companion/i })).toBeInTheDocument();
     expect(screen.getByText(/Better connected/i)).toBeInTheDocument();
     expect(screen.queryByText(/JWT/i)).not.toBeInTheDocument();
 

@@ -8,22 +8,26 @@ import {
   MOTION_DURATION,
   useElementVisible,
 } from "@/components/motion/MotionPrimitives";
-import { CareCompanionMascot } from "@/components/landing/CareCompanionMascot";
-import { AmbientParticleField } from "@/components/particles/AmbientParticleField";
-import type { MascotState } from "@/components/landing/useNarrativeController";
+import {
+  LivingParticleMascot,
+  type ParticleBehavior,
+} from "@/components/particles/LivingParticleMascot";
 
-const JOURNEY_BEATS: Array<{ label: string; state: string; mascot: MascotState }> = [
-  { label: "Missed follow-up spotted", state: "Checking in", mascot: "welcome" },
-  { label: "Morning shift conflict shared", state: "Listening closely", mascot: "attentive" },
-  { label: "Afternoon slot requested", state: "Taking notes", mascot: "reviewing" },
-  { label: "New visit confirmed · Staff approved", state: "All set", mascot: "idle" },
+const JOURNEY_BEATS: Array<{
+  label: string;
+  state: string;
+  behavior: ParticleBehavior;
+  poseSrc?: string;
+}> = [
+  { label: "Checking in after discharge", state: "Checking in", behavior: "welcome", poseSrc: "/images/mascot/welcome.png" },
+  { label: "Morning shift conflict shared", state: "Listening closely", behavior: "attentive", poseSrc: "/images/mascot/thinking.png" },
+  { label: "Reviewing open afternoon slots", state: "Taking notes", behavior: "writing", poseSrc: "/images/mascot/writing.png" },
+  { label: "New visit confirmed · Staff approved", state: "All set", behavior: "nod", poseSrc: "/images/mascot/idle.png" },
 ];
 
 /**
- * Refined Hybrid Hero Stage:
- * - Razor-sharp, grounded, multi-pose CareCompanionMascot (zero noisy face dots!)
- * - Subtle interactive GPU ambient particle field swirling cleanly BEHIND the mascot
- * - Streamlined to just 2 meaningful floating product signals (uncluttered editorial feel)
+ * Pure Individually Rendered Multicoloured Particle Hero Stage.
+ * ZERO solid PNG/JPG overlay, ZERO background decorative particle clutter.
  */
 export function MascotHeroStage() {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -34,7 +38,7 @@ export function MascotHeroStage() {
     if (!isVisible) return;
     const id = window.setInterval(() => {
       setBeat((b) => (b + 1) % JOURNEY_BEATS.length);
-    }, 3600);
+    }, 4200);
     return () => window.clearInterval(id);
   }, [isVisible]);
 
@@ -43,37 +47,25 @@ export function MascotHeroStage() {
   return (
     <div
       ref={stageRef}
-      className="relative mx-auto flex min-h-[430px] w-full max-w-[740px] flex-col items-center justify-end sm:min-h-[600px] xl:min-h-[650px]"
+      className="relative mx-auto flex min-h-[440px] w-full max-w-[740px] flex-col items-center justify-end sm:min-h-[600px] xl:min-h-[640px]"
     >
-      {/* Seamless Emerald Radial Atmosphere */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-10 -top-6 bottom-0 rounded-full"
-        style={{
-          background:
-            "radial-gradient(48% 52% at 50% 48%, rgba(25,167,122,0.32) 0%, rgba(8,127,91,0.14) 38%, rgba(233,245,238,0.28) 62%, rgba(234,244,238,0) 82%)",
-        }}
-      />
-
-      {/* Interactive GPU Ambient Particle Aura (strictly BEHIND the mascot) */}
-      <AmbientParticleField className="absolute inset-0 z-0" countDesktop={320} />
-
-      {/* Grounded High-Resolution Multi-Pose Care Companion */}
+      {/* Pure multicoloured GPU particle teddy — NO solid image, NO backing texture */}
       <motion.div
-        initial={{ y: 18 }}
+        initial={{ y: 12 }}
         animate={{ y: 0 }}
         transition={{ duration: MOTION_DURATION.cinematic, ease: EASE_PREMIUM }}
         className="relative z-10 flex justify-center"
       >
-        <CareCompanionMascot
-          state={currentBeat.mascot}
-          heroEntrySequence
-          sizeClass="h-[370px] sm:h-[525px] xl:h-[600px] drop-shadow-[0_28px_40px_rgba(16,63,51,0.22)]"
-          showShadow
+        <LivingParticleMascot
+          shape="teddy"
+          behavior={currentBeat.behavior}
+          poseSrc={currentBeat.poseSrc}
+          desktopCount={24000}
+          className="h-[380px] w-[380px] sm:h-[530px] sm:w-[530px] xl:h-[600px] xl:w-[600px]"
         />
       </motion.div>
 
-      {/* Signal 1 — Patient Message (Left, clear of face & waving paw) */}
+      {/* Signal 1 — Patient Message */}
       <motion.div
         initial={{ y: 12 }}
         animate={{ y: 0 }}
@@ -92,7 +84,7 @@ export function MascotHeroStage() {
         </p>
       </motion.div>
 
-      {/* Signal 2 — Verified Outcome / Live Companion Status (Bottom Right) */}
+      {/* Signal 2 — Verified Status */}
       <motion.div
         initial={{ y: 14 }}
         animate={{ y: 0 }}
@@ -108,7 +100,6 @@ export function MascotHeroStage() {
         </div>
       </motion.div>
 
-      {/* Clean Mobile Summary Strip */}
       <div className="relative z-20 mt-3 flex w-full items-center justify-between rounded-xl border border-[#C3E2D0] glass-panel px-4 py-2.5 shadow-xs sm:hidden">
         <span className="inline-flex items-center gap-2 text-xs font-bold text-[#103F33]">
           <CheckCircle2 className="h-4 w-4 text-[#087F5B]" />
@@ -118,7 +109,7 @@ export function MascotHeroStage() {
       </div>
 
       <p className="relative z-20 mt-2.5 text-center text-[11.5px] font-medium text-[#5C6D64]">
-        JeevanSetu Care Companion · Operational coordination assistant (not a licensed physician)
+        JeevanSetu Care Companion · Pure point-cloud particle sculpture
       </p>
     </div>
   );
