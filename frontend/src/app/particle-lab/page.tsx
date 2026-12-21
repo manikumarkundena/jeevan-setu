@@ -1,69 +1,64 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
-  LivingParticleMascot,
-  type ParticleBehavior,
-} from "@/components/particles/LivingParticleMascot";
-import type { MorphShape } from "@/components/particles/particleShapes";
+  RiggedParticleMascot,
+  type RigAnimation,
+} from "@/components/particles/RiggedParticleMascot";
 
 /**
- * Isolated Pure-Particle Mascot Verification Canvas.
- * ZERO background particles, ZERO solid image overlay, ZERO decorative effects.
+ * Isolated LBS Skeletal Particle Rig Test Route (`/particle-lab`).
+ * ZERO background decorative particles, ZERO solid image overlay.
+ * Verifies the 3 priority animations strictly: idle breathing, independent paw wave, gentle head nod.
  */
 export default function ParticleLabPage() {
-  const [behavior, setBehavior] = useState<ParticleBehavior>("idle");
-  const [shape, setShape] = useState<MorphShape>("teddy");
-  const [count, setCount] = useState<number>(0);
+  const [anim, setAnim] = useState<RigAnimation>("idle");
+  const [stats, setStats] = useState<{ count: number; fps: number }>({ count: 0, fps: 0 });
+
+  const handleStats = useCallback((s: { count: number; fps: number }) => {
+    setStats(s);
+  }, []);
 
   return (
-    <main className="min-h-screen bg-[#FAF9F5] flex flex-col items-center justify-center p-6 gap-4">
-      <p className="text-xs font-bold uppercase tracking-widest text-[#087F5B]">
-        Isolated Pure Particle Verification · {count.toLocaleString()} Individual GPU Particles · No Image Overlay
-      </p>
+    <main className="min-h-screen bg-[#FAF9F5] flex flex-col items-center justify-center p-6 gap-5">
+      <div className="text-center space-y-1">
+        <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-[#087F5B]">
+          Isolated Skeletal Particle Rig · Single Canonical Source · No Image Overlay
+        </p>
+        <p className="text-xs font-mono text-[#4F6158]">
+          {stats.count.toLocaleString()} persistent particles · {stats.fps || "--"} FPS · mode:{" "}
+          <strong>{anim}</strong> · blinking disabled (no eyelid geometry)
+        </p>
+      </div>
 
       <div className="flex items-center justify-center">
-        <LivingParticleMascot
-          shape={shape}
-          behavior={behavior}
+        <RiggedParticleMascot
+          animation={anim}
           desktopCount={24000}
-          onReady={setCount}
-          className="h-[620px] w-[620px]"
+          onStats={handleStats}
+          className="h-[580px] w-[580px]"
         />
       </div>
 
-      <div className="flex flex-wrap gap-2 justify-center">
-        {(["idle", "welcome", "attentive", "writing", "nod", "celebrate", "focused"] as ParticleBehavior[]).map(
-          (b) => (
-            <button
-              key={b}
-              type="button"
-              onClick={() => {
-                setShape("teddy");
-                setBehavior(b);
-              }}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-bold ${
-                behavior === b && shape === "teddy"
-                  ? "bg-[#087F5B] text-white border-[#087F5B]"
-                  : "bg-white text-[#103F33] border-[#CBDAD1]"
-              }`}
-            >
-              {b}
-            </button>
-          )
-        )}
-        {(["heart", "ecg", "chat", "calendar", "network", "check"] as MorphShape[]).map((s) => (
+      <div className="flex flex-wrap gap-2.5 justify-center">
+        {(
+          [
+            { id: "idle", label: "1. Natural Idle Breathing" },
+            { id: "wave", label: "2. Independent Paw Wave" },
+            { id: "nod", label: "3. Gentle Head Nod" },
+          ] as Array<{ id: RigAnimation; label: string }>
+        ).map((item) => (
           <button
-            key={s}
+            key={item.id}
             type="button"
-            onClick={() => setShape(s)}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-bold ${
-              shape === s
-                ? "bg-[#103F33] text-white border-[#103F33]"
-                : "bg-white text-[#103F33] border-[#CBDAD1]"
+            onClick={() => setAnim(item.id)}
+            className={`rounded-xl border px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
+              anim === item.id
+                ? "bg-[#087F5B] text-white border-[#087F5B] shadow-sm"
+                : "bg-white text-[#103F33] border-[#CBDAD1] hover:bg-[#E9F5EE]"
             }`}
           >
-            {s}
+            {item.label}
           </button>
         ))}
       </div>
