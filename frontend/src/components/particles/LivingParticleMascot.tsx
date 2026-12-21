@@ -112,7 +112,8 @@ export function LivingParticleMascot({
   shape = "teddy",
   className = "h-[380px] sm:h-[510px] xl:h-[580px]",
   mascotSrc = "/images/mascot/idle.png",
-  desktopCount = 26000,
+  poseSrc,
+  desktopCount = 28000,
   hybridBackingOpacity = 0.0,
   darkSurface = false,
   onReady,
@@ -120,6 +121,8 @@ export function LivingParticleMascot({
   shape?: MorphShape;
   className?: string;
   mascotSrc?: string;
+  /** Optional alternate aligned transparent pose PNG to physically morph particles into */
+  poseSrc?: string;
   desktopCount?: number;
   /** Subtle low-opacity realistic mascot anchor behind particles (0 = pure particles) */
   hybridBackingOpacity?: number;
@@ -149,7 +152,7 @@ export function LivingParticleMascot({
     visibleRef.current = isVisible;
   }, [isVisible]);
 
-  // Trigger smooth physical particle morph whenever `shape` prop changes
+  // Trigger smooth physical particle morph whenever `shape` or `poseSrc` changes
   useEffect(() => {
     shapeRef.current = shape;
     const geo = geoRef.current;
@@ -157,49 +160,86 @@ export function LivingParticleMascot({
     const base = baseCloudRef.current;
     if (!geo || !mat || !base) return;
 
-    if (!targetsRef.current[shape]) {
-      targetsRef.current[shape] = generateMorphTarget(shape, base);
+    let cancelled = false;
+    const applyTarget = (next: MorphTargetData) => {
+      if (cancelled) return;
+      const posAttr = geo.getAttribute("position") as THREE.BufferAttribute;
+      const tgtPosAttr = geo.getAttribute("aTargetPos") as THREE.BufferAttribute;
+      const colAttr = geo.getAttribute("aColor") as THREE.BufferAttribute;
+      const tgtColAttr = geo.getAttribute("aTargetColor") as THREE.BufferAttribute;
+      const sizeAttr = geo.getAttribute("aSize") as THREE.BufferAttribute;
+      const tgtSizeAttr = geo.getAttribute("aTargetSize") as THREE.BufferAttribute;
+
+      const m = Math.max(0, Math.min(1, currentMorphValRef.current));
+      const pArr = posAttr.array as Float32Array;
+      const tpArr = tgtPosAttr.array as Float32Array;
+      const cArr = colAttr.array as Float32Array;
+      const tcArr = tgtColAttr.array as Float32Array;
+      const sArr = sizeAttr.array as Float32Array;
+      const tsArr = tgtSizeAttr.array as Float32Array;
+
+      for (let i = 0; i < pArr.length; i++) {
+        pArr[i] = pArr[i] + (tpArr[i] - pArr[i]) * m;
+        cArr[i] = cArr[i] + (tcArr[i] - cArr[i]) * m;
+      }
+      for (let i = 0; i < sArr.length; i++) {
+        sArr[i] = sArr[i] + (tsArr[i] - sArr[i]) * m;
+      }
+      posAttr.needsUpdate = true;
+      colAttr.needsUpdate = true;
+      sizeAttr.needsUpdate = true;
+
+      tpArr.set(next.positions);
+      tcArr.set(next.colors);
+      tsArr.set(next.sizes);
+      tgtPosAttr.needsUpdate = true;
+      tgtColAttr.needsUpdate = true;
+      tgtSizeAttr.needsUpdate = true;
+
+      currentMorphValRef.current = 0;
+      morphStartRef.current = performance.now();
+      mat.uniforms.uMorph.value = 0;
+    };
+
+    const cacheKey = shape === "teddy" && poseSrc ? `pose:${poseSrc}` : shape;
+    if (targetsRef.current[cacheKey]) {
+      applyTarget(targetsRef.current[cacheKey]);
+    } else if (shape === "teddy" && poseSrc) {
+      sampleMascotParticles(poseSrc, base.count)
+        .then((poseCloud) => {
+          if (cancelled) return;
+          // Pad or trim cleanly to match base GPU buffer count
+          const target: MorphTargetData = {
+            positions: new Float32Array(base.count * 3),
+            colors: new Float32Array(base.count * 3),
+            sizes: new Float32Array(base.count),
+          };
+          for (let i = 0; i < base.count; i++) {
+            const si = Math.min(i, poseCloud.count - 1);
+            target.positions[i * 3] = poseCloud.positions[si * 3];
+            target.positions[i * 3 + 1] = poseCloud.positions[si * 3 + 1];
+            target.positions[i * 3 + 2] = poseCloud.positions[si * 3 + 2];
+            target.colors[i * 3] = poseCloud.colors[si * 3];
+            target.colors[i * 3 + 1] = poseCloud.colors[si * 3 + 1];
+            target.colors[i * 3 + 2] = poseCloud.colors[si * 3 + 2];
+            target.sizes[i] = poseCloud.sizes[si];
+          }
+          targetsRef.current[cacheKey] = target;
+          applyTarget(target);
+        })
+        .catch(() => {
+          // Gracefully keep current formation if optional pose fails to load
+        });
+    } else {
+      const generated = generateMorphTarget(shape, base);
+      targetsRef.current[cacheKey] = generated;
+      applyTarget(generated);
     }
-    const next = targetsRef.current[shape];
 
-    // Bake current interpolated pose into source attributes so mid-morph switches stay seamless
-    const posAttr = geo.getAttribute("position") as THREE.BufferAttribute;
-    const tgtPosAttr = geo.getAttribute("aTargetPos") as THREE.BufferAttribute;
-    const colAttr = geo.getAttribute("aColor") as THREE.BufferAttribute;
-    const tgtColAttr = geo.getAttribute("aTargetColor") as THREE.BufferAttribute;
-    const sizeAttr = geo.getAttribute("aSize") as THREE.BufferAttribute;
-    const tgtSizeAttr = geo.getAttribute("aTargetSize") as THREE.BufferAttribute;
-
-    const m = Math.max(0, Math.min(1, currentMorphValRef.current));
-    const pArr = posAttr.array as Float32Array;
-    const tpArr = tgtPosAttr.array as Float32Array;
-    const cArr = colAttr.array as Float32Array;
-    const tcArr = tgtColAttr.array as Float32Array;
-    const sArr = sizeAttr.array as Float32Array;
-    const tsArr = tgtSizeAttr.array as Float32Array;
-
-    for (let i = 0; i < pArr.length; i++) {
-      pArr[i] = pArr[i] + (tpArr[i] - pArr[i]) * m;
-      cArr[i] = cArr[i] + (tcArr[i] - cArr[i]) * m;
-    }
-    for (let i = 0; i < sArr.length; i++) {
-      sArr[i] = sArr[i] + (tsArr[i] - sArr[i]) * m;
-    }
-    posAttr.needsUpdate = true;
-    colAttr.needsUpdate = true;
-    sizeAttr.needsUpdate = true;
-
-    tpArr.set(next.positions);
-    tcArr.set(next.colors);
-    tsArr.set(next.sizes);
-    tgtPosAttr.needsUpdate = true;
-    tgtColAttr.needsUpdate = true;
-    tgtSizeAttr.needsUpdate = true;
-
-    currentMorphValRef.current = 0;
-    morphStartRef.current = performance.now();
-    mat.uniforms.uMorph.value = 0;
-  }, [shape]);
+    return () => {
+      cancelled = true;
+    };
+  }, [shape, poseSrc]);
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -390,7 +430,7 @@ export function LivingParticleMascot({
     >
       {/* Static fallback (reduced motion / no WebGL) OR optional subtle hybrid anchor */}
       <img
-        src={mascotSrc}
+        src={shape === "teddy" && poseSrc ? poseSrc : mascotSrc}
         alt="JeevanSetu Care Companion — multicoloured interactive particle sculpture"
         draggable={false}
         style={{

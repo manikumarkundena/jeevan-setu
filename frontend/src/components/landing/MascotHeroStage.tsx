@@ -197,7 +197,7 @@ export function MascotHeroStage() {
 
       {/* Grounded Environmental Contact Shadow handled by CareCompanionMascot */}
 
-      {/* Grounded GPU Multicoloured Particle Care Companion */}
+      {/* Larger Grounded GPU Multicoloured Particle Care Companion (32k desktop particles) */}
       <motion.div
         initial={{ y: 12 }}
         animate={{ y: 0 }}
@@ -206,9 +206,18 @@ export function MascotHeroStage() {
       >
         <LivingParticleMascot
           shape="teddy"
-          desktopCount={28000}
-          hybridBackingOpacity={0.14}
-          className="h-[360px] w-[360px] sm:h-[500px] sm:w-[500px] xl:h-[560px] xl:w-[560px]"
+          poseSrc={
+            currentBeat.mascot === "welcome"
+              ? "/images/mascot/welcome.png"
+              : currentBeat.mascot === "attentive"
+              ? "/images/mascot/thinking.png"
+              : currentBeat.mascot === "acknowledging"
+              ? "/images/mascot/writing.png"
+              : "/images/mascot/idle.png"
+          }
+          desktopCount={32000}
+          hybridBackingOpacity={0.0}
+          className="h-[380px] w-[380px] sm:h-[530px] sm:w-[530px] xl:h-[620px] xl:w-[620px]"
         />
       </motion.div>
 

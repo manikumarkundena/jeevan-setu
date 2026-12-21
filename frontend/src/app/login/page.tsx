@@ -180,10 +180,11 @@ export default function LoginPage() {
 
           <LivingParticleMascot
             shape="teddy"
-            desktopCount={22000}
-            hybridBackingOpacity={0.16}
+            poseSrc="/images/mascot/welcome.png"
+            desktopCount={26000}
+            hybridBackingOpacity={0.0}
             darkSurface
-            className="h-[290px] w-[290px] sm:h-[360px] sm:w-[360px] lg:h-[52vh] lg:w-[52vh] lg:max-h-[500px] lg:max-w-[500px]"
+            className="h-[310px] w-[310px] sm:h-[390px] sm:w-[390px] lg:h-[58vh] lg:w-[58vh] lg:max-h-[550px] lg:max-w-[550px]"
           />
         </div>
 

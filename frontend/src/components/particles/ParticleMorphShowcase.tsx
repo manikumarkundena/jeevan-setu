@@ -65,10 +65,19 @@ const MORPH_ITEMS: Array<{
   },
 ];
 
+const POSE_OPTIONS = [
+  { id: "idle", label: "Resting", src: "/images/mascot/idle.png" },
+  { id: "welcome", label: "Wave", src: "/images/mascot/welcome.png" },
+  { id: "writing", label: "Take notes", src: "/images/mascot/writing.png" },
+  { id: "thinking", label: "Think", src: "/images/mascot/thinking.png" },
+  { id: "focused", label: "Calm alert", src: "/images/mascot/focused.png" },
+];
+
 export function ParticleMorphShowcase() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const isVisible = useElementVisible(sectionRef);
   const [activeShape, setActiveShape] = useState<MorphShape>("teddy");
+  const [activePose, setActivePose] = useState<string>("/images/mascot/idle.png");
   const [autoCycle, setAutoCycle] = useState(true);
   const [particleCount, setParticleCount] = useState<number>(0);
 
@@ -129,6 +138,33 @@ export function ParticleMorphShowcase() {
           })}
         </div>
 
+        {activeShape === "teddy" && (
+          <div className="space-y-2">
+            <p className="text-[11.5px] font-bold uppercase tracking-wider text-[#5C6D64]">
+              Morph companion pose (same particles travel continuously)
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {POSE_OPTIONS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    setAutoCycle(false);
+                    setActivePose(p.src);
+                  }}
+                  className={`rounded-lg border px-2.5 py-1 text-[12px] font-semibold transition-colors cursor-pointer ${
+                    activePose === p.src
+                      ? "border-[#103F33] bg-[#103F33] text-white"
+                      : "border-[#D6E2DA] bg-[#FAF9F5] text-[#354940] hover:bg-[#E9F5EE]"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <motion.div
           key={current.id}
           initial={{ opacity: 0.7, y: 6 }}
@@ -160,8 +196,9 @@ export function ParticleMorphShowcase() {
           />
           <LivingParticleMascot
             shape={activeShape}
+            poseSrc={activeShape === "teddy" ? activePose : undefined}
             desktopCount={24000}
-            className="h-[340px] w-[340px] sm:h-[460px] sm:w-[460px]"
+            className="h-[340px] w-[340px] sm:h-[480px] sm:w-[480px]"
             onReady={setParticleCount}
           />
         </div>

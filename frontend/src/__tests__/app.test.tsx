@@ -31,7 +31,7 @@ describe("JeevanSetu Phase IV — Human-Readable Experience & Console Flows", ()
   it("renders LivingParticleMascot in hero with accessible fallback and zero raw enums", () => {
     render(<MascotHeroStage />);
     const img = screen.getByRole("img", { name: /JeevanSetu Care Companion/i });
-    expect(img).toHaveAttribute("src", "/images/mascot/idle.png");
+    expect(img.getAttribute("src")).toMatch(/^\/images\/mascot\/(idle|welcome|thinking|writing)\.png$/);
     expect(screen.getByText(/Care Journey/i)).toBeInTheDocument();
     expect(screen.queryByText(/PENDING_APPROVAL/i)).not.toBeInTheDocument();
   });
