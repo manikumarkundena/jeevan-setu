@@ -1,0 +1,10 @@
+# Known Limitations & Production Readiness Disclosures
+
+JeevanSetu is a technically credible, production-oriented **hackathon prototype** using synthetic patient data. It is **not clinically certified** and must not be deployed for real patients without addressing the following requirements:
+
+1. **Regulatory & Healthcare Compliance:** Requires full legal, privacy, and security compliance assessment (HIPAA / DISHA / India DPDP Act / ABDM / ISO 27001), Business Associate Agreements (BAAs) with messaging providers, patient consent management audits, and encryption-at-rest / KMS key rotation.
+2. **Clinical Validation:** Symptom red-flag rules and multilingual triage escalation pathways require formal clinical safety review, localization QA across regional Indian languages/dialects, and hospital medical-board sign-off.
+3. **Kipps.AI Live Credentials:** Out of the box (without `KIPPS_API_KEY` and `KIPPS_WEBHOOK_TRIGGER_URL` configured in `.env`), outbound WhatsApp messaging runs in the clearly labelled `local_simulator` mode. Connecting a live Meta WhatsApp Business number requires an active Kipps.AI account, verified Meta Business Account, approved outbound WhatsApp templates, and a public HTTPS webhook endpoint.
+4. **EHR / HIS Integration:** Discharge records, OPD appointment slots, and diagnostic orders are persisted in JeevanSetu's relational schema rather than synced bi-directionally with an external HL7 FHIR / hospital HIS system.
+5. **Distributed Rate Limiting & Background Workers:** Rate limiting uses an in-process sliding window suitable for single-instance deployment; multi-replica production deployments should move rate limiting and scheduled 24-hour follow-up timers to Redis / Celery or Cloud Tasks.
+6. **Natural Language Classification:** The built-in multilingual barrier classifier is deterministic and zero-dependency for reliability and speed; integrating a governed, HIPAA/DPDP-compliant LLM classifier behind the existing deterministic clinical safety guardrail would improve handling of nuanced free-text regional phrasing.

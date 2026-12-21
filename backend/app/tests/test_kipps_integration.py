@@ -1,0 +1,292 @@
+"""Kipps.AI integration tests: HMAC signature verification, idempotency, retries, and tool callbacks."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+
+import httpx
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.config import Settings, get_settings
+from app.integrations.base import OutboundMessageRequest
+from app.integrations.kipps import KippsAIProvider
+from app.models.agent import AgentWorkflow
+from app.models.patient import CareTask, Patient
+from app.security.webhook import compute_webhook_signature
+from app.tests.conftest import auth_header
+
+
+def test_kipps_status_honestly_reports_simulator_when_unconfigured(client: TestClient) -> None:
+    headers = auth_header(client)
+    resp = client.get("/api/v1/integrations/kipps/status", headers=headers)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["mode"] == "local_simulator"
+    assert data["is_simulated"] is True
+    assert data["is_live"] is False
+    assert "SIMULATOR" in data["honest_status_banner"]
+
+
+def test_kipps_webhook_rejects_invalid_signature_and_accepts_valid_idempotently(
+    client: TestClient, db_session: Session
+) -> None:
+    headers = auth_header(client)
+    patient = db_session.execute(select(Patient).limit(1)).scalar_one()
+    task = CareTask(
+        hospital_id=patient.hospital_id,
+        patient_id=patient.id,
+        task_type="FOLLOW_UP_APPOINTMENT",
+        title="Webhook Verification Follow-Up",
+        due_date=datetime.now(timezone.utc),
+        priority="HIGH",
+        status="MISSED",
+    )
+    db_session.add(task)
+    db_session.commit()
+
+    trig = client.post(
+        "/api/v1/workflows/trigger",
+        headers=headers,
+        json={"care_task_id": str(task.id), "scenario_type": "MISSED_APPOINTMENT"},
+    )
+    assert trig.status_code == 201
+    wf_id = trig.json()["id"]
+
+    payload_bytes = json.dumps(
+        {
+            "event_id": "kipps-evt-10001",
+            "event_type": "message.received",
+            "phone": patient.phone,
+            "message_text": "I had work conflict, please reschedule to afternoon.",
+            "workflow_id": wf_id,
+        }
+    ).encode("utf-8")
+
+    # 1. Invalid signature must be rejected with 401
+    bad_resp = client.post(
+        "/api/v1/integrations/kipps/webhook",
+        content=payload_bytes,
+        headers={"Content-Type": "application/json", "X-Kipps-Signature": "sha256=deadbeef"},
+    )
+    assert bad_resp.status_code == 401
+
+    # 2. Valid HMAC-SHA256 signature succeeds
+    secret = get_settings().kipps_webhook_secret
+    valid_sig = compute_webhook_signature(payload_bytes, secret)
+    good_resp = client.post(
+        "/api/v1/integrations/kipps/webhook",
+        content=payload_bytes,
+        headers={"Content-Type": "application/json", "X-Kipps-Signature": valid_sig},
+    )
+    assert good_resp.status_code == 200, good_resp.text
+    assert good_resp.json()["verified_signature"] is True
+    assert good_resp.json()["result"]["barrier_category"] == "AVAILABILITY"
+
+    # 3. Replaying same event_id returns idempotent replay without duplicating side effects
+    replay_resp = client.post(
+        "/api/v1/integrations/kipps/webhook",
+        content=payload_bytes,
+        headers={"Content-Type": "application/json", "X-Kipps-Signature": valid_sig},
+    )
+    assert replay_resp.status_code == 200
+    assert replay_resp.json()["result"]["idempotent_replay"] is True
+
+
+def test_kipps_live_provider_retries_transient_500_then_succeeds() -> None:
+    calls = {"count": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["count"] += 1
+        assert request.headers["Authorization"] == "Bearer kipps_test_key"
+        body = json.loads(request.content.decode("utf-8"))
+        assert body["phone"] == "+919845010101"
+        assert "workflow_id" in body["custom_fields"]
+        if calls["count"] == 1:
+            return httpx.Response(503, text="Temporary gateway error")
+        return httpx.Response(200, json={"message_id": "kipps-live-99", "thread_id": "thr-99"})
+
+    transport = httpx.MockTransport(handler)
+    mock_client = httpx.Client(transport=transport)
+    cfg = Settings(
+        kipps_integration_mode="kipps_live",
+        kipps_api_key="kipps_test_key",
+        kipps_webhook_trigger_url="https://api.kipps.ai/v1/triggers/demo",
+        kipps_max_retries=3,
+    )
+    provider = KippsAIProvider(cfg, client=mock_client)
+    res = provider.send_patient_message(
+        OutboundMessageRequest(
+            phone="+919845010101",
+            patient_name="Arjun Deshmukh",
+            message_body="Hello from JeevanSetu",
+            language="en",
+            workflow_id="wf-1",
+            care_task_id="task-1",
+            hospital_id="hosp-1",
+            scenario_type="MISSED_APPOINTMENT",
+            idempotency_key="idem-1",
+        )
+    )
+    assert res.success is True
+    assert res.provider == "kipps_live"
+    assert res.is_simulated is False
+    assert res.attempts == 2
+    assert res.external_message_id == "kipps-live-99"
+
+
+def test_kipps_outbound_api_function_callback_security(client: TestClient, db_session: Session) -> None:
+    wf = db_session.execute(select(AgentWorkflow).limit(1)).scalar_one()
+
+    # Unauthorized key fails
+    bad = client.post(
+        "/api/v1/integrations/kipps/functions/get_patient_context",
+        json={"workflow_id": str(wf.id), "patient_id": str(wf.patient_id)},
+        headers={"X-JeevanSetu-Tool-Key": "wrong-key"},
+    )
+    assert bad.status_code == 401
+
+    # Valid tool key succeeds and returns typed patient context
+    good = client.post(
+        "/api/v1/integrations/kipps/functions/get_patient_context",
+        json={"workflow_id": str(wf.id), "patient_id": str(wf.patient_id)},
+        headers={"X-JeevanSetu-Tool-Key": get_settings().kipps_tool_callback_key},
+    )
+    assert good.status_code == 200, good.text
+    assert good.json()["status"] == "SUCCEEDED"
+    assert good.json()["output"]["patient_id"] == str(wf.patient_id)
+
+
+def test_whatsapp_delivery_status_webhook_and_idempotency(
+    client: TestClient, db_session: Session
+) -> None:
+    import uuid
+    from app.models.agent import ConversationMessage
+
+    headers = auth_header(client)
+    patient = db_session.execute(select(Patient).limit(1)).scalar_one()
+    task = CareTask(
+        hospital_id=patient.hospital_id,
+        patient_id=patient.id,
+        task_type="FOLLOW_UP_APPOINTMENT",
+        title="Delivery Status Test Task",
+        due_date=datetime.now(timezone.utc),
+        priority="MEDIUM",
+        status="MISSED",
+    )
+    db_session.add(task)
+    db_session.commit()
+
+    trig = client.post(
+        "/api/v1/workflows/trigger",
+        headers=headers,
+        json={"care_task_id": str(task.id), "scenario_type": "MISSED_APPOINTMENT"},
+    )
+    assert trig.status_code == 201
+    wf_id = trig.json()["id"]
+    msg = db_session.execute(
+        select(ConversationMessage).where(ConversationMessage.workflow_id == uuid.UUID(wf_id)).limit(1)
+    ).scalar_one()
+    ext_msg_id = msg.external_message_id
+    assert ext_msg_id is not None
+
+    secret = get_settings().kipps_webhook_secret
+    body_bytes = json.dumps(
+        {
+            "event_id": "kipps-dlv-1001",
+            "event_type": "message.delivered",
+            "external_message_id": ext_msg_id,
+        }
+    ).encode("utf-8")
+    sig = compute_webhook_signature(body_bytes, secret)
+    r1 = client.post(
+        "/api/v1/integrations/kipps/webhook",
+        content=body_bytes,
+        headers={"Content-Type": "application/json", "X-Kipps-Signature": sig},
+    )
+    assert r1.status_code == 200, r1.text
+    assert r1.json()["result"]["delivery_status"] == "DELIVERED"
+    assert r1.json()["result"]["idempotent_replay"] is False
+
+    r2 = client.post(
+        "/api/v1/integrations/kipps/webhook",
+        content=body_bytes,
+        headers={"Content-Type": "application/json", "X-Kipps-Signature": sig},
+    )
+    assert r2.status_code == 200
+    assert r2.json()["result"]["idempotent_replay"] is True
+
+    # Failed delivery status records structured error on workflow
+    fail_bytes = json.dumps(
+        {
+            "event_id": "kipps-dlv-1002",
+            "event_type": "message.failed",
+            "external_message_id": ext_msg_id,
+            "error_reason": "Recipient outside 24h session window; template required.",
+        }
+    ).encode("utf-8")
+    fail_sig = compute_webhook_signature(fail_bytes, secret)
+    rf = client.post(
+        "/api/v1/integrations/kipps/webhook",
+        content=fail_bytes,
+        headers={"Content-Type": "application/json", "X-Kipps-Signature": fail_sig},
+    )
+    assert rf.status_code == 200
+    assert rf.json()["result"]["delivery_status"] == "FAILED"
+
+
+def test_patient_opt_out_revokes_consent_and_blocks_future_outreach(
+    client: TestClient, db_session: Session
+) -> None:
+    headers = auth_header(client)
+    patient = db_session.execute(select(Patient).limit(1)).scalar_one()
+    patient.whatsapp_opted_in = True
+    task = CareTask(
+        hospital_id=patient.hospital_id,
+        patient_id=patient.id,
+        task_type="FOLLOW_UP_APPOINTMENT",
+        title="Consent Opt-Out Test",
+        due_date=datetime.now(timezone.utc),
+        priority="MEDIUM",
+        status="MISSED",
+    )
+    db_session.add(task)
+    db_session.commit()
+
+    trig = client.post(
+        "/api/v1/workflows/trigger",
+        headers=headers,
+        json={"care_task_id": str(task.id), "scenario_type": "MISSED_APPOINTMENT"},
+    )
+    assert trig.status_code == 201
+    wf_id = trig.json()["id"]
+
+    opt_out_resp = client.post(
+        "/api/v1/integrations/kipps/simulate-inbound",
+        headers=headers,
+        json={"workflow_id": wf_id, "message_text": "STOP please do not message me"},
+    )
+    assert opt_out_resp.status_code == 200, opt_out_resp.text
+    assert opt_out_resp.json()["result"]["opted_out"] is True
+    assert opt_out_resp.json()["result"]["current_state"] == "CANCELLED"
+
+    db_session.refresh(patient)
+    assert patient.whatsapp_opted_in is False
+
+    # Future automated WhatsApp outreach must be blocked
+    blocked = client.post(
+        "/api/v1/workflows/trigger",
+        headers=headers,
+        json={"care_task_id": str(task.id), "scenario_type": "MISSED_APPOINTMENT"},
+    )
+    assert blocked.status_code in (400, 409, 422)
+
+
+def test_production_env_rejects_default_insecure_secrets() -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        Settings(app_env="production")

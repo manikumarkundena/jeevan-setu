@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: jeevansetu-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jeevansetu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jeevansetu_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-jeevansetu}
+    ports:
+      - "5432:5432"
+    volumes:
+      - jeevansetu_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jeevansetu} -d ${POSTGRES_DB:-jeevansetu}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: jeevansetu-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-jeevansetu}:${POSTGRES_PASSWORD:-jeevansetu_dev_password}@db:5432/${POSTGRES_DB:-jeevansetu}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-in-production-use-at-least-32-random-bytes}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      SYNTHETIC_DEMO_MODE: ${SYNTHETIC_DEMO_MODE:-true}
+      KIPPS_INTEGRATION_MODE: ${KIPPS_INTEGRATION_MODE:-auto}
+      KIPPS_API_KEY: ${KIPPS_API_KEY:-}
+      KIPPS_WEBHOOK_TRIGGER_URL: ${KIPPS_WEBHOOK_TRIGGER_URL:-}
+      KIPPS_WEBHOOK_SECRET: ${KIPPS_WEBHOOK_SECRET:-dev-kipps-webhook-secret-change-in-prod}
+      KIPPS_TOOL_CALLBACK_KEY: ${KIPPS_TOOL_CALLBACK_KEY:-dev-kipps-tool-key-change-in-prod}
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    container_name: jeevansetu-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+
+volumes:
+  jeevansetu_pgdata:

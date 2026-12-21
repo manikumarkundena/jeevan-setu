@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+:root {
+  /* JeevanSetu Project Stardust Design Tokens */
+  --color-deep-forest: #103f33;
+  --color-emerald: #087f5b;
+  --color-jade: #19a77a;
+  --color-ivory: #faf9f5;
+  --color-mint: #e9f5ee;
+  --color-pale-blue: #eaf2f8;
+  --color-white: #ffffff;
+  --color-ink: #172820;
+  --color-ink-muted: #5c6d64;
+  --color-border: #dfe7e1;
+  --color-coral: #e47767;
+  --color-coral-soft: #fdf0ed;
+  --color-amber: #e8b65e;
+  --color-amber-soft: #fdf7e8;
+
+  --font-display: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-secondary: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+@theme inline {
+  --color-deep-forest: #103f33;
+  --color-emerald: #087f5b;
+  --color-jade: #19a77a;
+  --color-ivory: #faf9f5;
+  --color-mint: #e9f5ee;
+  --color-pale-blue: #eaf2f8;
+  --color-ink: #172820;
+  --color-ink-muted: #5c6d64;
+  --color-border: #dfe7e1;
+  --color-coral: #e47767;
+  --color-amber: #e8b65e;
+  --font-display: var(--font-manrope), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-secondary: var(--font-inter), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  background-color: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-secondary {
+  font-family: var(--font-secondary);
+}
+
+/* Phase IV Editorial Clamp Typography System (Manrope display + Inter UI) */
+.type-hero {
+  font-family: var(--font-display);
+  font-size: clamp(2.45rem, 4.35vw, 4.1rem);
+  line-height: 1.05;
+  letter-spacing: -0.034em;
+  font-weight: 800;
+}
+
+.type-section {
+  font-family: var(--font-display);
+  font-size: clamp(1.95rem, 3.45vw, 3.1rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+.type-sub {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.9vw, 1.7rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.type-body-lg {
+  font-family: var(--font-sans);
+  font-size: clamp(1.03rem, 1.15vw, 1.125rem);
+  line-height: 1.62;
+}
+
+/* Deliberate Phase III Atmospheric Colour Rhythm */
+.stardust-hero {
+  background:
+    radial-gradient(62% 72% at 74% 46%, rgba(25, 167, 122, 0.28) 0%, rgba(16, 118, 86, 0.14) 36%, rgba(233, 245, 238, 0.55) 60%, rgba(244, 249, 245, 0) 84%),
+    radial-gradient(48% 58% at 10% 18%, rgba(214, 238, 226, 0.72) 0%, rgba(250, 249, 245, 0) 68%),
+    radial-gradient(38% 46% at 88% 88%, rgba(232, 182, 94, 0.15) 0%, rgba(250, 249, 245, 0) 66%),
+    linear-gradient(160deg, #f3f9f5 0%, #eaf4ee 48%, #f8f9f5 100%);
+}
+
+.stardust-grid {
+  background-image:
+    linear-gradient(to right, rgba(16, 63, 51, 0.042) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 63, 51, 0.042) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.stardust-section-mint {
+  background:
+    radial-gradient(56% 72% at 50% 48%, rgba(25, 167, 122, 0.18) 0%, rgba(233, 245, 238, 0.6) 44%, rgba(231, 242, 236, 0) 76%),
+    radial-gradient(44% 58% at 92% 14%, rgba(218, 236, 246, 0.65) 0%, rgba(233, 245, 238, 0) 65%),
+    linear-gradient(180deg, #e7f3ec 0%, #eef6f1 55%, #e5f1ea 100%);
+}
+
+.safety-surface {
+  background:
+    radial-gradient(52% 85% at 86% 12%, rgba(25, 167, 122, 0.30) 0%, rgba(16, 63, 51, 0) 62%),
+    radial-gradient(36% 65% at 12% 88%, rgba(232, 182, 94, 0.14) 0%, rgba(16, 63, 51, 0) 65%),
+    linear-gradient(135deg, #0b3027 0%, #103f33 52%, #0a4d3b 100%);
+}
+
+/* Lightweight GPU-friendly SVG pulse for care-universe rings */
+@keyframes orbitPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 0.18;
+  }
+}
+
+@keyframes softFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+.animate-orbit-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbitPulse 4.2s ease-in-out infinite;
+}
+
+.animate-soft-float {
+  animation: softFloat 5.5s ease-in-out infinite;
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 2.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-orbit-pulse,
+  .animate-soft-float,
+  .animate-dash-flow {
+    animation: none !important;
+  }
+}
+
+/* Subtle glass panel for selective floating overlays */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #f4f6f3;
+}
+::-webkit-scrollbar-thumb {
+  background: #c5d2ca;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8fa699;
+}
