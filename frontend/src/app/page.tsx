@@ -25,8 +25,8 @@ import {
   ScrollReveal,
 } from "@/components/motion/MotionPrimitives";
 import { MascotHeroStage } from "@/components/landing/MascotHeroStage";
-import { LivingParticleMascot } from "@/components/particles/LivingParticleMascot";
-import { ParticleMorphShowcase } from "@/components/particles/ParticleMorphShowcase";
+import { CareCompanionMascot } from "@/components/landing/CareCompanionMascot";
+import { AmbientParticleField } from "@/components/particles/AmbientParticleField";
 import { ProblemFlowStory } from "@/components/landing/ProblemFlowStory";
 import { CareNetworkInteractive } from "@/components/landing/CareNetworkInteractive";
 import { UnifiedScenarioExperience } from "@/components/landing/UnifiedScenarioExperience";
@@ -315,13 +315,6 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* LIVING INTELLIGENCE — Interactive Particle Morphing Band */}
-        <section className="border-t border-[#DFE7E1] bg-white py-20 lg:py-28">
-          <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
-            <ParticleMorphShowcase />
-          </div>
-        </section>
-
         {/* CHAPTER 7 — Care Continues Beyond Discharge (Deep Emerald Final CTA) */}
         <section className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:py-24">
           <ScrollReveal>
@@ -357,13 +350,16 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="flex justify-center lg:col-span-4 lg:justify-end">
-                <LivingParticleMascot
-                  shape="teddy"
-                  desktopCount={18000}
-                  hybridBackingOpacity={0.18}
+              <div className="relative flex justify-center lg:col-span-4 lg:justify-end">
+                <AmbientParticleField
                   darkSurface
-                  className="h-[240px] w-[240px] sm:h-[290px] sm:w-[290px]"
+                  countDesktop={180}
+                  className="pointer-events-none absolute -inset-6 z-0"
+                />
+                <CareCompanionMascot
+                  state="farewell"
+                  sizeClass="h-[250px] sm:h-[305px] drop-shadow-[0_20px_30px_rgba(0,0,0,0.3)]"
+                  showShadow={false}
                 />
               </div>
             </div>
