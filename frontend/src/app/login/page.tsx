@@ -18,7 +18,6 @@ import { useAuth } from "@/lib/auth";
 import { ApiError } from "@/lib/api";
 import { BrandLogo, Button } from "@/components/ui/Primitives";
 import { EASE_PREMIUM, MOTION_DURATION } from "@/components/motion/MotionPrimitives";
-import { RiggedParticleMascot } from "@/components/particles/RiggedParticleMascot";
 
 const DEMO_ACCOUNTS = [
   {
@@ -178,10 +177,14 @@ export default function LoginPage() {
             </div>
           </motion.div>
 
-          <RiggedParticleMascot
-            animation="wave"
-            desktopCount={22000}
-            className="h-[300px] w-[300px] sm:h-[380px] sm:w-[380px] lg:h-[56vh] lg:w-[56vh] lg:max-h-[540px] lg:max-w-[540px]"
+          <motion.img
+            initial={{ y: 14, opacity: 0.92 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: MOTION_DURATION.cinematic, ease: EASE_PREMIUM }}
+            src="/images/jeevansetu-mascot-hero.png"
+            alt="JeevanSetu Care Companion"
+            draggable={false}
+            className="relative z-10 h-[300px] w-auto object-contain select-none drop-shadow-[0_28px_42px_rgba(0,0,0,0.34)] sm:h-[380px] lg:h-[56vh] lg:max-h-[540px]"
           />
         </div>
 

@@ -28,9 +28,10 @@ vi.mock("@/lib/auth", () => ({
 }));
 
 describe("JeevanSetu Phase IV — Human-Readable Experience & Console Flows", () => {
-  it("renders frozen LBS RiggedParticleMascot in hero with zero solid image overlay", () => {
-    const { container } = render(<MascotHeroStage />);
-    expect(container.querySelector('[data-rigged-particles="true"]')).toBeInTheDocument();
+  it("renders stable original transparent teddy mascot in hero with zero raw enums", () => {
+    render(<MascotHeroStage />);
+    const img = screen.getByRole("img", { name: /JeevanSetu Care Companion/i });
+    expect(img).toHaveAttribute("src", "/images/jeevansetu-mascot-hero.png");
     expect(screen.getByText(/WhatsApp check-in/i)).toBeInTheDocument();
     expect(screen.queryByText(/PENDING_APPROVAL/i)).not.toBeInTheDocument();
   });

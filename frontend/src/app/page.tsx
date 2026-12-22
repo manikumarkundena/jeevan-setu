@@ -25,7 +25,6 @@ import {
   ScrollReveal,
 } from "@/components/motion/MotionPrimitives";
 import { MascotHeroStage } from "@/components/landing/MascotHeroStage";
-import { RiggedParticleMascot } from "@/components/particles/RiggedParticleMascot";
 import { ProblemFlowStory } from "@/components/landing/ProblemFlowStory";
 import { CareNetworkInteractive } from "@/components/landing/CareNetworkInteractive";
 import { UnifiedScenarioExperience } from "@/components/landing/UnifiedScenarioExperience";
@@ -349,10 +348,11 @@ export default function LandingPage() {
               </div>
 
               <div className="relative flex justify-center lg:col-span-4 lg:justify-end">
-                <RiggedParticleMascot
-                  animation="nod"
-                  desktopCount={18000}
-                  className="h-[250px] w-[250px] sm:h-[300px] sm:w-[300px]"
+                <img
+                  src="/images/jeevansetu-mascot-hero.png"
+                  alt="JeevanSetu Care Companion"
+                  draggable={false}
+                  className="h-[250px] w-auto object-contain select-none drop-shadow-[0_20px_30px_rgba(0,0,0,0.30)] sm:h-[305px]"
                 />
               </div>
             </div>

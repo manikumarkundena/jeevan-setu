@@ -8,22 +8,18 @@ import {
   MOTION_DURATION,
   useElementVisible,
 } from "@/components/motion/MotionPrimitives";
-import {
-  RiggedParticleMascot,
-  type RigAnimation,
-} from "@/components/particles/RiggedParticleMascot";
 
-const HERO_BEATS: Array<{ label: string; status: string; anim: RigAnimation }> = [
-  { label: "Checking in warmly after discharge", status: "Checking in", anim: "wave" },
-  { label: "Morning shift conflict understood", status: "Listening", anim: "idle" },
-  { label: "New follow-up slot confirmed by staff", status: "Confirmed", anim: "nod" },
+const HERO_BEATS = [
+  { label: "Checking in warmly after discharge", status: "Checking in" },
+  { label: "Morning shift conflict understood", status: "Listening" },
+  { label: "New follow-up slot confirmed by staff", status: "Confirmed" },
 ];
 
 /**
- * Final Frozen Hero Stage:
- * - 100% pure individual-particle LBS skeletal rig (`RiggedParticleMascot`)
- * - Single canonical source, ZERO image overlay, ZERO tearing, ZERO blinking glitches
- * - Maximum 2 meaningful floating product signals
+ * Clean, Stable Final Hero Stage:
+ * - Original high-resolution transparent doctor teddy (`/images/jeevansetu-mascot-hero.png`)
+ * - ZERO rectangular box, ZERO image swapping, ZERO particle experiments, ZERO distortion
+ * - Subtle entrance motion + 2 meaningful floating product signals
  */
 export function MascotHeroStage() {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -32,14 +28,10 @@ export function MascotHeroStage() {
 
   useEffect(() => {
     if (!isVisible) return;
-    const t1 = window.setTimeout(() => setBeat(1), 3600);
-    const t2 = window.setTimeout(() => setBeat(2), 7800);
-    const t3 = window.setTimeout(() => setBeat(1), 11400);
-    return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      window.clearTimeout(t3);
-    };
+    const id = window.setInterval(() => {
+      setBeat((b) => (b + 1) % HERO_BEATS.length);
+    }, 3800);
+    return () => window.clearInterval(id);
   }, [isVisible]);
 
   const current = HERO_BEATS[beat];
@@ -49,17 +41,32 @@ export function MascotHeroStage() {
       ref={stageRef}
       className="relative mx-auto flex min-h-[420px] w-full max-w-[700px] flex-col items-center justify-end sm:min-h-[560px] xl:min-h-[610px]"
     >
-      {/* Pure 26k-particle skeletal mascot directly in the hero atmosphere */}
+      {/* Seamless soft emerald radial spotlight — no rectangular border or card */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-x-10 -top-6 bottom-0 rounded-full"
+        style={{
+          background:
+            "radial-gradient(48% 52% at 50% 48%, rgba(25,167,122,0.26) 0%, rgba(189,232,214,0.40) 42%, rgba(248,247,242,0) 78%)",
+        }}
+      />
+
+      {/* Original solid transparent doctor teddy — crisp & un-distorted */}
       <motion.div
-        initial={{ y: 12 }}
-        animate={{ y: 0 }}
+        initial={{ y: 16, opacity: 0.9 }}
+        animate={{ y: 0, opacity: 1 }}
         transition={{ duration: MOTION_DURATION.cinematic, ease: EASE_PREMIUM }}
-        className="relative z-10 flex justify-center"
+        className="relative z-10 flex flex-col items-center"
       >
-        <RiggedParticleMascot
-          animation={current.anim}
-          desktopCount={26000}
-          className="h-[370px] w-[370px] sm:h-[510px] sm:w-[510px] xl:h-[575px] xl:w-[575px]"
+        <img
+          src="/images/jeevansetu-mascot-hero.png"
+          alt="JeevanSetu Care Companion — plush teddy bear in white medical coat and emerald scrubs holding a digital tablet"
+          draggable={false}
+          className="h-[370px] w-auto object-contain select-none drop-shadow-[0_28px_40px_rgba(7,59,50,0.20)] sm:h-[520px] xl:h-[590px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none -mt-4 h-5 w-56 rounded-[100%] bg-[#073B32]/20 blur-lg sm:w-72"
         />
       </motion.div>
 
