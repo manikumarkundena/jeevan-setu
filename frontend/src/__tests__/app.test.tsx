@@ -28,44 +28,31 @@ vi.mock("@/lib/auth", () => ({
 }));
 
 describe("JeevanSetu Phase IV — Human-Readable Experience & Console Flows", () => {
-  it("renders grounded CareCompanionMascot with multi-pose character frames", () => {
-    const { container } = render(<MascotHeroStage />);
+  it("renders stable original transparent teddy mascot in hero with zero raw enums", () => {
+    render(<MascotHeroStage />);
     const img = screen.getByRole("img", { name: /JeevanSetu Care Companion/i });
-    expect(img).toHaveAttribute("src", "/images/mascot/idle.png");
-    const srcs = Array.from(container.querySelectorAll("img")).map((el) =>
-      el.getAttribute("src")
-    );
-    expect(srcs).toContain("/images/mascot/welcome.png");
-    expect(srcs).toContain("/images/mascot/writing.png");
-    expect(srcs).toContain("/images/mascot/thinking.png");
-    expect(srcs).toContain("/images/mascot/blink.png");
-    expect(srcs).toContain("/images/mascot/focused.png");
-    expect(screen.getByText(/Care Journey/i)).toBeInTheDocument();
+    expect(img).toHaveAttribute("src", "/images/jeevansetu-mascot-hero.png");
+    expect(screen.getByText(/WhatsApp check-in/i)).toBeInTheDocument();
     expect(screen.queryByText(/PENDING_APPROVAL/i)).not.toBeInTheDocument();
   });
 
-  it("synchronizes scroll-driven WhatsApp story with honest approval and escalation states", async () => {
+  it("synchronizes conversation stories with honest approval and escalation states", async () => {
     const Wrapper = () => {
       const [sc, setSc] = React.useState<"missed" | "financial" | "symptom">("missed");
       return <UnifiedScenarioExperience scenarioId={sc} onScenarioChange={setSc} />;
     };
     render(<Wrapper />);
     expect(screen.getByText(/One natural conversation/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Skip to ecosystem/i })).toHaveAttribute(
-      "href",
-      "#ecosystem"
-    );
 
-    // Cost concern must NOT mark resolved while staff review remains pending
-    fireEvent.click(screen.getByRole("tab", { name: /Cost concern/i }));
+    // Financial barrier must NOT mark resolved while staff review remains pending
+    fireEvent.click(screen.getByRole("tab", { name: /Financial barrier/i }));
     fireEvent.click(screen.getByRole("button", { name: /Remains open until reviewed/i }));
     expect(await screen.findByText(/Staff review in progress/i)).toBeInTheDocument();
 
-    // Urgent symptoms must NOT claim clinical resolution or show celebratory mascot state
+    // Urgent symptoms must NOT claim clinical resolution
     fireEvent.click(screen.getByRole("tab", { name: /Urgent symptoms/i }));
     fireEvent.click(screen.getByRole("button", { name: /Awaiting clinical judgement/i }));
     expect(await screen.findByText(/Not yet resolved/i)).toBeInTheDocument();
-    expect(screen.getByText(/Calm & alert/i)).toBeInTheDocument();
     expect(screen.queryByText(/clinical_safety_guardrail/i)).not.toBeInTheDocument();
   });
 
@@ -87,7 +74,6 @@ describe("JeevanSetu Phase IV — Human-Readable Experience & Console Flows", ()
 
   it("validates redesigned login form, toggles password visibility, and expands demo workspace", async () => {
     render(<LoginPage />);
-    expect(screen.getByRole("img", { name: /JeevanSetu Care Companion/i })).toBeInTheDocument();
     expect(screen.getByText(/Better connected/i)).toBeInTheDocument();
     expect(screen.queryByText(/JWT/i)).not.toBeInTheDocument();
 

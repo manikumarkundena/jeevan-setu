@@ -69,8 +69,10 @@ class KippsAIProvider(WhatsAppProvider):
                 **request.custom_fields,
             },
         }
+        scheme = (self._settings.kipps_auth_scheme or "Api-Key").strip()
+        auth_header = f"{scheme} {api_key}" if scheme else api_key
         headers = {
-            "Authorization": f"Bearer {api_key}",
+            "Authorization": auth_header,
             "Content-Type": "application/json",
             "X-Idempotency-Key": request.idempotency_key,
         }

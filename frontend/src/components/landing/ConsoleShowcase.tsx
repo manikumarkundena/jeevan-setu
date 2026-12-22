@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   CalendarCheck,
@@ -49,6 +49,7 @@ export function ConsoleShowcase({
 }: {
   activeScenarioId?: "missed" | "financial" | "symptom";
 } = {}) {
+  const prefersReducedMotion = useReducedMotion();
   const [active, setActive] = useState<ViewId>("dashboard");
   const frameRef = useRef<HTMLDivElement>(null);
 
@@ -63,6 +64,11 @@ export function ConsoleShowcase({
             { step: "Day 5 · Check-in", title: "Cost concern shared", desc: "Meenakshi explained she needed help reviewing options." },
             { step: "Today · Staff review", title: "Remains open", desc: "Coordinator is verifying approved assistance before closing." },
           ],
+          audit: [
+            "09:15 AM · Check-in sent on WhatsApp",
+            "09:22 AM · Financial barrier recorded",
+            "09:26 AM · Assigned to Priya for staff review",
+          ],
         }
       : activeScenarioId === "symptom"
       ? {
@@ -74,6 +80,11 @@ export function ConsoleShowcase({
             { step: "Evening · Alert", title: "Emergency guidance sent", desc: "Immediate urgent-care guidance delivered without delay." },
             { step: "Active · Clinical review", title: "Awaiting doctor care", desc: "Full message history shared. Clinical decisions stay human." },
           ],
+          audit: [
+            "06:10 PM · Wellness check-in sent",
+            "06:12 PM · Emergency guidance delivered",
+            "06:13 PM · On-call clinician alerted (open)",
+          ],
         }
       : {
           name: "Arjun Deshmukh",
@@ -83,6 +94,11 @@ export function ConsoleShowcase({
             { step: "Day 0 · Heading home", title: "Recovery plan shared", desc: "Follow-up visit scheduled and care team contact shared clearly." },
             { step: "Day 7 · Check-in", title: "Conflict caught early", desc: "Arjun shared his morning shift conflict and picked an afternoon option." },
             { step: "Day 8 · Confirmed", title: "Journey back on track", desc: "Care team approved the new visit and sent a clear confirmation." },
+          ],
+          audit: [
+            "10:55 AM · Missed follow-up check-in sent",
+            "11:02 AM · Shift conflict noted · 2:00 PM proposed",
+            "11:06 AM · Coordinator approved · Confirmation sent",
           ],
         };
   const { scrollYProgress } = useScroll({
@@ -145,7 +161,7 @@ export function ConsoleShowcase({
           })}
         </div>
         <span className="text-[12px] font-medium text-[#6D7D74]">
-          Sample workspace preview
+          Sample workspace preview · Highlighting {FEATURED_PATIENT.name}
         </span>
       </div>
 
@@ -211,12 +227,16 @@ export function ConsoleShowcase({
                         d="M 10 128 C 90 120, 150 96, 220 98 C 290 100, 340 62, 420 56 C 470 52, 505 42, 530 34 L 530 148 L 10 148 Z"
                         fill="url(#showcaseArea)"
                       />
-                      <path
+                      <motion.path
                         d="M 10 128 C 90 120, 150 96, 220 98 C 290 100, 340 62, 420 56 C 470 52, 505 42, 530 34"
                         fill="none"
                         stroke="#087F5B"
                         strokeWidth="3"
                         strokeLinecap="round"
+                        initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                        whileInView={{ pathLength: 1 }}
+                        viewport={{ once: true, amount: "some" }}
+                        transition={{ duration: 0.95, ease: EASE_PREMIUM }}
                       />
                       {[
                         { x: 10, y: 128 },
@@ -240,25 +260,33 @@ export function ConsoleShowcase({
 
                     {[
                       {
+                        id: "symptom",
                         name: "Harpreet Singh Gill",
                         tag: "Urgent",
                         desc: "Reported chest discomfort · Guidance sent",
                         bg: "border-[#F3C7BF] bg-[#FDF0ED]/70",
                       },
                       {
+                        id: "financial",
                         name: "Meenakshi Sundaram",
                         tag: "Support",
                         desc: "Asked about cost help for follow-up lab test",
                         bg: "border-[#F0D8A3] bg-[#FDF7E8]/70",
                       },
                       {
+                        id: "missed",
                         name: "Arjun Deshmukh",
                         tag: "Confirm",
                         desc: "Afternoon follow-up slot ready for approval",
                         bg: "border-[#C3DAEC] bg-[#EAF2F8]/60",
                       },
                     ].map((row) => (
-                      <div key={row.name} className={`rounded-xl border px-4 py-3 ${row.bg}`}>
+                      <div
+                        key={row.name}
+                        className={`rounded-xl border px-4 py-3 transition-shadow ${row.bg} ${
+                          row.id === activeScenarioId ? "ring-2 ring-[#087F5B]/35 shadow-xs" : ""
+                        }`}
+                      >
                         <div className="flex items-center justify-between">
                           <span className="text-[13.5px] font-bold text-[#172820]">{row.name}</span>
                           <span className="text-[11px] font-bold text-[#103F33]">{row.tag}</span>
@@ -281,6 +309,7 @@ export function ConsoleShowcase({
                 >
                   {[
                     {
+                      id: "missed",
                       title: "Arjun Deshmukh",
                       status: "Staff approval needed",
                       badgeBg: "bg-[#EAF2F8] text-[#1D4E75]",
@@ -289,6 +318,7 @@ export function ConsoleShowcase({
                       icon: CalendarCheck,
                     },
                     {
+                      id: "financial",
                       title: "Meenakshi Sundaram",
                       status: "Assistance check",
                       badgeBg: "bg-[#FDF7E8] text-[#9A6910]",
@@ -297,6 +327,7 @@ export function ConsoleShowcase({
                       icon: HeartHandshake,
                     },
                     {
+                      id: "symptom",
                       title: "Harpreet Singh Gill",
                       status: "Urgent clinical alert",
                       badgeBg: "bg-[#FDF0ED] text-[#B84130]",
@@ -306,10 +337,15 @@ export function ConsoleShowcase({
                     },
                   ].map((card) => {
                     const Icon = card.icon;
+                    const isFocused = card.id === activeScenarioId;
                     return (
                       <div
                         key={card.title}
-                        className="rounded-2xl border border-[#DFE7E1] bg-white p-5 space-y-3"
+                        className={`rounded-2xl border bg-white p-5 space-y-3 transition-shadow ${
+                          isFocused
+                            ? "border-[#087F5B] ring-2 ring-[#087F5B]/20 shadow-sm"
+                            : "border-[#DFE7E1]"
+                        }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <Icon className="h-5 w-5 text-[#087F5B]" />
@@ -371,6 +407,24 @@ export function ConsoleShowcase({
                         </div>
                       );
                     })}
+                  </div>
+
+                  {/* Audit history strip */}
+                  <div className="rounded-2xl border border-[#DFE7E1] bg-[#F5F8F6] px-5 py-4">
+                    <p className="text-[11.5px] font-bold uppercase tracking-[0.09em] text-[#073B32]">
+                      Activity history
+                    </p>
+                    <ul className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                      {FEATURED_PATIENT.audit.map((entry) => (
+                        <li
+                          key={entry}
+                          className="flex items-center gap-2 text-[12.5px] text-[#475950]"
+                        >
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#087F5B]" />
+                          <span>{entry}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </motion.div>
               )}

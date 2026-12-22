@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Building2,
   CalendarCheck,
@@ -166,6 +166,17 @@ export function CareNetworkInteractive({
                   <stop offset="0%" stopColor="#087F5B" />
                   <stop offset="100%" stopColor="#103F33" />
                 </linearGradient>
+                <marker
+                  id="ecoArrow"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#087F5B" opacity="0.8" />
+                </marker>
               </defs>
 
               <circle
@@ -174,7 +185,7 @@ export function CareNetworkInteractive({
                 r="205"
                 fill="none"
                 stroke="#103F33"
-                strokeOpacity="0.08"
+                strokeOpacity="0.09"
                 strokeDasharray="4 8"
               />
               <circle cx={CENTER.x} cy={CENTER.y} r="102" fill="url(#ecoGlow)" className="animate-orbit-pulse" />
@@ -190,16 +201,17 @@ export function CareNetworkInteractive({
                       d={d}
                       fill="none"
                       stroke={isSelected ? node.color : "#C2D4C8"}
-                      strokeWidth={isSelected ? 3 : 1.6}
+                      strokeWidth={isSelected ? 3.2 : 1.75}
+                      markerMid={isSelected ? "url(#ecoArrow)" : undefined}
                       className={isSelected ? "animate-dash-flow" : ""}
                     />
                     <circle
-                      r={isSelected ? "5" : "3"}
+                      r={isSelected ? "5.5" : "3.2"}
                       fill={isSelected ? node.color : "#19A77A"}
-                      opacity={isSelected ? 1 : 0.55}
+                      opacity={isSelected ? 1 : 0.6}
                     >
                       <animateMotion
-                        dur={isSelected ? "2.1s" : `${4.5 + idx * 0.4}s`}
+                        dur={isSelected ? "2s" : `${4.5 + idx * 0.4}s`}
                         repeatCount="indefinite"
                         keyPoints={idx % 2 === 0 ? "0;1" : "1;0"}
                         keyTimes="0;1"
@@ -261,10 +273,10 @@ export function CareNetworkInteractive({
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="hidden md:block">
-                    <p className="whitespace-nowrap text-[12.5px] font-bold text-[#172820]">
+                    <p className="whitespace-nowrap text-[13.5px] font-bold text-[#172820]">
                       {node.label}
                     </p>
-                    <p className="whitespace-nowrap text-[11px] text-[#5C6D64]">{node.shortSub}</p>
+                    <p className="whitespace-nowrap text-[11.5px] text-[#5C6D64]">{node.shortSub}</p>
                   </div>
                 </button>
               );
@@ -290,31 +302,28 @@ export function CareNetworkInteractive({
           </div>
         </div>
 
-        {/* Calm Focused Detail */}
+        {/* Calm Focused Detail — always visible, never fades to blank */}
         <div className="lg:col-span-4 lg:border-l lg:border-[#C9DBD0] lg:pl-9">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={active.id}
-              initial={{ y: 8, opacity: 0.7 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -6, opacity: 0 }}
-              transition={{ duration: 0.24, ease: EASE_PREMIUM }}
-              className="space-y-4"
+          <motion.div
+            key={active.id}
+            initial={{ y: 6, opacity: 1 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.24, ease: EASE_PREMIUM }}
+            className="space-y-4"
+          >
+            <div
+              style={{ backgroundColor: active.color }}
+              className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-sm"
             >
-              <div
-                style={{ backgroundColor: active.color }}
-                className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-sm"
-              >
-                <ActiveIcon className="h-6 w-6" />
-              </div>
-              <h3 className="type-sub text-[#103F33]">{active.label}</h3>
-              <p className="type-body-lg text-[#43564D]">{active.summary}</p>
-              <p className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#087F5B]">
-                <CheckCircle2 className="h-4 w-4" />
-                {active.highlight}
-              </p>
-            </motion.div>
-          </AnimatePresence>
+              <ActiveIcon className="h-6 w-6" />
+            </div>
+            <h3 className="type-sub text-[#103F33]">{active.label}</h3>
+            <p className="type-body-lg text-[#43564D]">{active.summary}</p>
+            <p className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#087F5B]">
+              <CheckCircle2 className="h-4 w-4" />
+              {active.highlight}
+            </p>
+          </motion.div>
         </div>
       </div>
     </div>

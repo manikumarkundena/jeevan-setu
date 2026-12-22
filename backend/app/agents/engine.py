@@ -620,6 +620,48 @@ class CareResolutionEngine:
                 started=started,
             )
 
+        # STEP A.5: HARD STOP ON ROUTINE AUTOMATION WHILE ESCALATED TO HUMAN STAFF
+        if workflow.current_state == "ESCALATED":
+            create_notification(
+                self.db,
+                hospital_id=hospital_id,
+                recipient_user_id=patient.assigned_coordinator_id,
+                severity="WARNING",
+                title=f"Follow-up on Escalated Case: {patient.full_name}",
+                message=f"Patient sent a new message while case is escalated. Automated replies remain paused: {message_text[:140]}",
+                link_url="/escalations",
+            )
+            record_audit_log(
+                self.db,
+                hospital_id=hospital_id,
+                actor_type=actor_type,
+                action="POST_ESCALATION_AUTOMATION_PAUSED",
+                entity_type="AgentWorkflow",
+                entity_id=workflow.id,
+                outcome="SUCCESS",
+                metadata={"state": workflow.current_state},
+            )
+            paused_result: dict[str, Any] = {
+                "workflow_id": str(workflow.id),
+                "current_state": workflow.current_state,
+                "automation_paused": True,
+                "human_handoff_active": True,
+                "agent_reply": None,
+                "summary": "Case is escalated to human staff; message recorded for clinician review with automated AI replies paused.",
+                "is_simulated": self.provider.is_simulated,
+            }
+            if external_event_id:
+                self.db.add(
+                    IdempotencyRecord(
+                        hospital_id=hospital_id,
+                        scope="webhook:inbound",
+                        idempotency_key=external_event_id,
+                        response_payload=paused_result,
+                    )
+                )
+            self.db.commit()
+            return paused_result
+
         # STEP B: CLASSIFY BARRIER & ORCHESTRATE RESOLUTION
         offered_slots = (workflow.context_snapshot or {}).get("offered_slots", [])
         awaiting_slot = bool(offered_slots) and workflow.current_state in {"PATIENT_CONTACTED", "ACTION_PLANNED"}

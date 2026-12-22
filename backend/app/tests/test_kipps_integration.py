@@ -100,7 +100,7 @@ def test_kipps_live_provider_retries_transient_500_then_succeeds() -> None:
 
     def handler(request: httpx.Request) -> httpx.Response:
         calls["count"] += 1
-        assert request.headers["Authorization"] == "Bearer kipps_test_key"
+        assert request.headers["Authorization"] == "Api-Key kipps_test_key"
         body = json.loads(request.content.decode("utf-8"))
         assert body["phone"] == "+919845010101"
         assert "workflow_id" in body["custom_fields"]
@@ -288,5 +288,80 @@ def test_production_env_rejects_default_insecure_secrets() -> None:
     import pytest
     from pydantic import ValidationError
 
+    # Explicitly disable .env loading so this unit test always verifies the default-secret guard
     with pytest.raises(ValidationError):
-        Settings(app_env="production")
+        Settings(_env_file=None, app_env="production")
+
+
+def test_kipps_function_callback_hardening_phone_correlation_and_allowlist(
+    client: TestClient, db_session: Session
+) -> None:
+    tool_key = get_settings().kipps_tool_callback_key
+    hdr = {"X-JeevanSetu-Tool-Key": tool_key}
+
+    # 1. Invalid UUID returns clean 409/422 (WorkflowTransitionError), never 500
+    bad_uuid = client.post(
+        "/api/v1/integrations/kipps/functions/get_patient_context",
+        json={"workflow_id": "not-a-uuid"},
+        headers=hdr,
+    )
+    assert bad_uuid.status_code in (400, 409, 422), bad_uuid.text
+
+    # 2. Internal state-machine tool is forbidden from external Kipps callbacks
+    blocked_tool = client.post(
+        "/api/v1/integrations/kipps/functions/update_workflow_status",
+        json={"workflow_id": "00000000-0000-0000-0000-000000000000", "target_state": "RESOLVED", "summary": "bypass"},
+        headers=hdr,
+    )
+    assert blocked_tool.status_code == 403, blocked_tool.text
+
+    # 3. Phone-correlated call with omitted patient_id resolves active workflow cleanly
+    active_wf = db_session.execute(
+        select(AgentWorkflow).where(AgentWorkflow.current_state.notin_(["RESOLVED", "CANCELLED"])).limit(1)
+    ).scalar_one()
+    patient = db_session.get(Patient, active_wf.patient_id)
+    assert patient is not None
+
+    by_phone = client.post(
+        "/api/v1/integrations/kipps/functions/get_pending_tasks",
+        json={"phone": patient.phone},
+        headers=hdr,
+    )
+    assert by_phone.status_code == 200, by_phone.text
+    assert by_phone.json()["status"] == "SUCCEEDED"
+    assert isinstance(by_phone.json()["output"]["tasks"], list)
+
+    # 4. Authenticated GET /functions lists approved tools
+    list_resp = client.get("/api/v1/integrations/kipps/functions", headers=auth_header(client))
+    assert list_resp.status_code == 200
+    assert "get_available_appointments" in list_resp.json()["tools"]
+    assert "update_workflow_status" not in list_resp.json()["tools"]
+
+    # 5. Live authenticated tool execution is NOT falsely labeled simulated
+    # even when outbound campaign webhook trigger URL is unconfigured
+    assert by_phone.json()["execution_source"] == "kipps_api_function"
+    assert by_phone.json()["is_simulated"] is False
+    assert "inbound_tool_mode" in by_phone.json()
+    assert "outbound_integration_mode" in by_phone.json()
+
+
+def test_health_ready_decouples_inbound_and_outbound_capabilities(client: TestClient) -> None:
+    cfg = Settings(
+        _env_file=None,
+        kipps_api_key="test-key-only",
+        kipps_webhook_trigger_url="",
+        kipps_tool_callback_key="strong-unique-tool-callback-key-32bytes",
+        kipps_webhook_secret="strong-unique-webhook-secret-32bytes",
+    )
+    caps = cfg.kipps_capabilities
+    assert caps["inbound_api_functions"] == "live_authenticated"
+    assert caps["inbound_webhooks"] == "live_authenticated"
+    assert caps["outbound_campaigns"] == "local_simulator"
+    assert caps["kipps_api_key_configured"] is True
+    assert caps["kipps_webhook_trigger_configured"] is False
+
+    health = client.get("/api/v1/health/ready")
+    assert health.status_code == 200
+    assert "kipps_capabilities" in health.json()
+    assert "inbound_api_functions" in health.json()["kipps_capabilities"]
+    assert "outbound_campaigns" in health.json()["kipps_capabilities"]

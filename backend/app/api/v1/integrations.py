@@ -15,7 +15,12 @@ from app.agents.engine import CareResolutionEngine
 from app.agents.tools import AgentToolRunner
 from app.api.deps import require_perm
 from app.core.config import get_settings
-from app.core.exceptions import AuthenticationError, NotFoundError, WorkflowTransitionError
+from app.core.exceptions import (
+    AuthenticationError,
+    AuthorizationError,
+    NotFoundError,
+    WorkflowTransitionError,
+)
 from app.database.session import get_db
 from app.models.agent import AgentWorkflow
 from app.models.hospital import User
@@ -32,16 +37,34 @@ def kipps_integration_status(
 ) -> dict:
     settings = get_settings()
     mode = settings.resolved_kipps_mode
-    is_live = mode == "kipps_live"
+    is_outbound_live = mode == "kipps_live"
+    is_inbound_live = settings.inbound_tool_mode == "live_authenticated"
+    if is_outbound_live:
+        banner = "Connected to Live Kipps.AI API / Webhook Trigger Node (outbound campaigns and inbound API functions ready)."
+    elif is_inbound_live:
+        banner = (
+            "INBOUND API FUNCTIONS READY (authenticated live tool callbacks) · "
+            "OUTBOUND CAMPAIGNS IN LOCAL SIMULATOR MODE (KIPPS_WEBHOOK_TRIGGER_URL not configured). "
+            "Proactive outbound messages are simulated locally unless dispatched by an active Kipps WhatsApp Agent chat."
+        )
+    else:
+        banner = (
+            "LOCAL DEVELOPMENT SIMULATOR ACTIVE — Kipps.AI API credentials are not configured in this environment. "
+            "Outbound messages are simulated locally and NOT sent via live WhatsApp."
+        )
     return {
         "provider": "kipps_ai",
         "mode": mode,
-        "is_live": is_live,
-        "is_simulated": not is_live,
+        "is_live": is_outbound_live,
+        "is_simulated": not is_outbound_live,
+        "capabilities": settings.kipps_capabilities,
         "credentials_configured": {
             "kipps_api_key": bool(settings.kipps_api_key.strip()),
             "kipps_webhook_trigger_url": bool(settings.kipps_webhook_trigger_url.strip()),
             "kipps_webhook_secret": bool(settings.kipps_webhook_secret.strip()),
+            "kipps_tool_callback_key": bool(settings.kipps_tool_callback_key.strip()),
+            "kipps_webhook_secret_non_default": settings.inbound_webhook_mode == "live_authenticated",
+            "kipps_tool_callback_key_non_default": is_inbound_live,
         },
         "supported_events": [
             "message.received",
@@ -56,11 +79,7 @@ def kipps_integration_status(
             "tool_function_callback": "/api/v1/integrations/kipps/functions/{tool_name}",
             "local_simulator_dispatch": "/api/v1/integrations/kipps/simulate-inbound",
         },
-        "honest_status_banner": (
-            "Connected to Live Kipps.AI API / Webhook Trigger Node."
-            if is_live
-            else "LOCAL DEVELOPMENT SIMULATOR ACTIVE — Kipps.AI API credentials are not configured in this environment. Outbound messages are simulated locally and NOT sent via live WhatsApp."
-        ),
+        "honest_status_banner": banner,
     }
 
 
@@ -138,6 +157,8 @@ async def kipps_inbound_webhook(
     return {
         "accepted": True,
         "verified_signature": True,
+        "inbound_webhook_mode": settings.inbound_webhook_mode,
+        "outbound_integration_mode": settings.resolved_kipps_mode,
         "integration_mode": settings.resolved_kipps_mode,
         "is_simulated": settings.resolved_kipps_mode != "kipps_live",
         "result": outcome,
@@ -198,6 +219,62 @@ def simulate_kipps_inbound(
     }
 
 
+EXTERNAL_KIPPS_ALLOWED_TOOLS = {
+    "get_patient_context",
+    "get_care_plan",
+    "get_pending_tasks",
+    "get_available_appointments",
+    "request_appointment_booking",
+    "request_diagnostic_coordination",
+    "create_support_request",
+    "schedule_follow_up",
+    "create_escalation",
+}
+
+PATIENT_SCOPED_AUTOFILL_TOOLS = {
+    "get_patient_context",
+    "get_care_plan",
+    "get_pending_tasks",
+    "request_appointment_booking",
+    "request_diagnostic_coordination",
+    "create_support_request",
+    "create_escalation",
+}
+
+
+def _resolve_active_workflow_by_phone(db: Session, raw_phone: str) -> AgentWorkflow:
+    normalized_phone = raw_phone.strip()
+    patient = db.execute(select(Patient).where(Patient.phone == normalized_phone)).scalar_one_or_none()
+    if not patient:
+        raise NotFoundError("Correlated patient for phone number")
+    workflow = db.execute(
+        select(AgentWorkflow)
+        .where(
+            AgentWorkflow.patient_id == patient.id,
+            AgentWorkflow.current_state.notin_(["RESOLVED", "CANCELLED"]),
+        )
+        .order_by(AgentWorkflow.updated_at.desc())
+        .limit(1)
+    ).scalar_one_or_none()
+    if not workflow:
+        raise NotFoundError("Active workflow for patient")
+    return workflow
+
+
+@router.get("/functions")
+def list_kipps_callable_functions(
+    _user: User = Depends(require_perm("workflows:read")),
+) -> dict:
+    """Lists all typed tools approved for Kipps.AI Outbound API Function callbacks."""
+    return {
+        "auth_header": "X-JeevanSetu-Tool-Key",
+        "method": "POST",
+        "endpoint_pattern": "/api/v1/integrations/kipps/functions/{tool_name}",
+        "correlation_fields": ["workflow_id (UUID) or phone (E.164 string)"],
+        "tools": sorted(EXTERNAL_KIPPS_ALLOWED_TOOLS),
+    }
+
+
 @router.post("/functions/{tool_name}")
 def kipps_outbound_api_function(
     tool_name: str,
@@ -208,20 +285,41 @@ def kipps_outbound_api_function(
     """
     Outbound API Function endpoint callable by a Kipps.AI WhatsApp Agent mid-conversation.
     Secured with constant-time tool callback key verification + tenant-scoped tool authz.
+    Accepts either `workflow_id` (UUID) or `phone` (patient E.164 number) to resolve the active workflow.
     """
     settings = get_settings()
     if not x_tool_key or not hmac.compare_digest(x_tool_key, settings.kipps_tool_callback_key):
         raise AuthenticationError("Invalid or missing X-JeevanSetu-Tool-Key header.")
 
+    if tool_name not in EXTERNAL_KIPPS_ALLOWED_TOOLS:
+        raise AuthorizationError(
+            f"Tool '{tool_name}' is not exposed for external Kipps.AI API Function callbacks."
+        )
+
+    workflow: AgentWorkflow | None = None
     raw_wf_id = body.get("workflow_id")
-    if not raw_wf_id:
-        raise NotFoundError("workflow_id")
+    raw_phone = body.get("phone")
+    if raw_wf_id:
+        try:
+            wf_uuid = uuid.UUID(str(raw_wf_id))
+        except ValueError as exc:
+            raise WorkflowTransitionError("workflow_id must be a valid UUID string.") from exc
+        workflow = db.get(AgentWorkflow, wf_uuid)
+        if not workflow:
+            raise NotFoundError("Agent workflow")
+    elif raw_phone and str(raw_phone).strip():
+        workflow = _resolve_active_workflow_by_phone(db, str(raw_phone))
+    else:
+        raise WorkflowTransitionError("Provide either workflow_id (UUID) or phone (E.164) to correlate the workflow.")
 
-    workflow = db.get(AgentWorkflow, uuid.UUID(str(raw_wf_id)))
-    if not workflow:
-        raise NotFoundError("Agent workflow")
+    tool_args = {
+        k: v for k, v in body.items() if k not in {"workflow_id", "phone", "idempotency_key"}
+    }
+    if tool_name in PATIENT_SCOPED_AUTOFILL_TOOLS and "patient_id" not in tool_args:
+        tool_args["patient_id"] = str(workflow.patient_id)
+    if tool_name in {"request_appointment_booking", "request_diagnostic_coordination", "schedule_follow_up"} and "care_task_id" not in tool_args:
+        tool_args["care_task_id"] = str(workflow.care_task_id)
 
-    tool_args = {k: v for k, v in body.items() if k not in {"workflow_id", "idempotency_key"}}
     runner = AgentToolRunner(db, hospital_id=workflow.hospital_id, workflow=workflow)
     output = runner.invoke(
         tool_name,
@@ -229,4 +327,14 @@ def kipps_outbound_api_function(
         idempotency_key=body.get("idempotency_key"),
     )
     db.commit()
-    return {"tool_name": tool_name, "status": "SUCCEEDED", "output": output}
+    return {
+        "tool_name": tool_name,
+        "status": "SUCCEEDED",
+        "workflow_id": str(workflow.id),
+        "execution_source": "kipps_api_function",
+        "inbound_tool_mode": settings.inbound_tool_mode,
+        "outbound_integration_mode": settings.resolved_kipps_mode,
+        "integration_mode": settings.inbound_tool_mode,
+        "is_simulated": False,
+        "output": output,
+    }

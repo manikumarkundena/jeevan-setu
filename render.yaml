@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: jeevansetu-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SYNTHETIC_DEMO_MODE
+        value: "true"
+      - key: DATABASE_URL
+        sync: false # Set to your Neon PostgreSQL 16 connection string (postgresql+psycopg://...)
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: KIPPS_WEBHOOK_SECRET
+        generateValue: true
+      - key: KIPPS_TOOL_CALLBACK_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false # Set to your deployed Vercel frontend URL (https://<app>.vercel.app)
+      - key: KIPPS_INTEGRATION_MODE
+        value: auto
+      - key: KIPPS_API_KEY
+        sync: false
+      - key: KIPPS_WEBHOOK_TRIGGER_URL
+        sync: false

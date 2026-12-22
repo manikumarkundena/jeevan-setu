@@ -14,8 +14,10 @@ JeevanSetu is an autonomous post-discharge patient care-gap resolution platform 
 - **Typed, Authorized Agent Tools:** 10 Pydantic-validated, tenant-scoped tools (`get_patient_context`, `get_care_plan`, `get_pending_tasks`, `get_available_appointments`, `request_appointment_booking`, `request_diagnostic_coordination`, `create_support_request`, `schedule_follow_up`, `create_escalation`, `update_workflow_status`) with idempotency keys and policy enforcement so AI arguments can never bypass hospital approval rules or invent financial aid programs.
 - **Deterministic Clinical Safety Guardrail:** Red-flag symptoms (English & Hindi/Hinglish) trigger immediate emergency care guidance (108 / 112 + 24/7 Hospital Emergency Desk) and a `CRITICAL` clinician escalation without waiting for an AI decision. JeevanSetu never diagnoses, prescribes, or interprets medical results.
 - **Kipps.AI WhatsApp Integration (Honest Live + Local Simulator):**
-  - **Live Mode (`kipps_live`):** Dispatches outbound triggers to a configured Kipps.AI API/Webhook Trigger Node (`Authorization: Bearer <KIPPS_API_KEY>`), receives HMAC-SHA256 verified inbound webhooks (`POST /api/v1/integrations/kipps/webhook`), and exposes secured Outbound API Function callbacks (`POST /api/v1/integrations/kipps/functions/{tool_name}`).
+  - **Live Mode (`kipps_live`):** Dispatches outbound triggers to a configured Kipps.AI API/Webhook Trigger Node (`Authorization: Bearer <KIPPS_API_KEY>`), receives HMAC-SHA256 verified inbound webhooks (`POST /api/v1/integrations/kipps/webhook`) supporting `message.received`, `message.sent`, `message.delivered`, `message.read`, and `message.failed`, enforces patient opt-out (`STOP`/`OPT OUT`/`UNSUBSCRIBE`/`बंद`/`रोकें`), and exposes secured Outbound API Function callbacks (`POST /api/v1/integrations/kipps/functions/{tool_name}`).
   - **Local Simulator Mode (`local_simulator`):** Clearly labelled in API responses and UI banners when Kipps.AI credentials are absent; exercises the exact same HMAC-SHA256 signature verification, idempotency deduplication, and workflow engine locally.
+- **Security & Demo Isolation:** Production startup guard rejects default placeholder secrets when `APP_ENV=production`; demo quick-fill personas on `/login` are gated by `NEXT_PUBLIC_DEMO_MODE` (`false` hides demo access).
+- **Cloud Deployment Blueprints:** Ready for Vercel (`frontend/vercel.json`), Render (`render.yaml`), and Neon PostgreSQL 16. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - **Three Complete End-to-End Scenarios:**
   1. **Scenario A — Missed Appointment:** Availability conflict detection → OPD slot lookup → patient slot confirmation → coordinator approval → booking + WhatsApp confirmation → resolved.
   2. **Scenario B — Financial Barrier:** Affordability hurdle detection → hospital-approved assistance options only → support request + diagnostic coordination + 24h follow-up → coordinator approval → resolved.
@@ -91,9 +93,26 @@ npm run build
 
 ---
 
+## Screenshots (Synthetic Demo Data)
+
+| Desktop Hero (`1440×900`) | Login Workspace |
+| :---: | :---: |
+| ![JeevanSetu Desktop Hero](docs/screenshots/hero-desktop.png) | ![JeevanSetu Login](docs/screenshots/login-desktop.png) |
+
+| Tablet (`768×1024`) | Mobile (`390px`) |
+| :---: | :---: |
+| ![JeevanSetu Tablet Hero](docs/screenshots/hero-tablet.png) | ![JeevanSetu Mobile Hero](docs/screenshots/hero-mobile.png) |
+
+Full landing page capture: [docs/screenshots/landing-full.png](docs/screenshots/landing-full.png).
+
+---
+
 ## Documentation
 
+- [Internship & Hackathon Submission Summary](docs/SUBMISSION_SUMMARY.md)
+- [Kipps.AI Technical Support Report (Track 02 Discrepancies)](docs/KIPPS_SUPPORT_REPORT.md)
 - [Architecture & Database Design](docs/ARCHITECTURE.md)
 - [Kipps.AI WhatsApp Setup & Integration Guide](docs/KIPPS_INTEGRATION.md)
+- [Cloud Deployment Guide (Vercel + Render + Neon)](docs/DEPLOYMENT.md)
 - [5-Minute Hackathon Demo Script](docs/DEMO_SCRIPT.md)
 - [Known Limitations & Clinical Governance](docs/LIMITATIONS.md)

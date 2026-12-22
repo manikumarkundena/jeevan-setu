@@ -1,36 +1,47 @@
-# 5-Minute Live Hackathon Demonstration Script
+# JeevanSetu — 5-Minute Demo Walkthrough (Track 02: Support)
 
-## Setup Before Presenting
-1. Backend running at `http://localhost:8000` (`GET /api/v1/health/ready` returns `"status": "ready"`).
-2. Frontend running at `http://localhost:3000`.
-3. Browser open to `http://localhost:3000`.
+**Hackathon:** Build for New Age India 2026 (Kipps.AI Season 2)  
+**Selected Track:** Track 02 — Support (*WhatsApp Resolution + Escalation*, 3+ automated steps)  
+**Revised Deadline:** December 23, 2026, 11:59 PM IST  
+**Tagline:** *Beyond reminders. Towards resolution.*
+
+> **Demo Integrity Note:** Use **synthetic patient records only** (`is_synthetic=true`). Clearly label whether outbound campaign triggers run in `local_simulator` mode or `kipps_live` mode — `/api/v1/health/ready` reports inbound API functions and outbound campaigns **independently**.
 
 ---
 
-## Minute 0:00 – 0:45 | Problem & Public Overview (`/`)
-- Open `/` — highlight the headline **"Care shouldn't stop at discharge."** and tagline **"Beyond reminders. Towards resolution."**
-- Toggle the 3 interactive scenarios in the live **Product Preview** (Missed Follow-Up, Financial Barrier, Red-Flag Symptom) to establish that JeevanSetu is a governed workflow engine, not a Q&A chatbot.
-- Click **Open Console** → `/login`.
+## Pre-Demo Checklist
+- Backend healthy: `GET /api/v1/health/ready` → `"status": "ready"`, `"kipps_capabilities"` visible.
+- Frontend running on `http://localhost:3000` (or deployed Vercel URL).
+- Kipps.AI agent `JeevanSetu Care Companion` (`d75fab5a-196d-4d07-ab9e-4735af14d3ec`) open in a tab showing the **12 configured functions** (`9` API + `2` `Tag Contact` + `1` `Assign to Human Agent`) and `Automatic Agent Handover on Inactivity = OFF`.
 
-## Minute 0:45 – 1:30 | Hospital Operations Dashboard & Roster (`/login` → `/dashboard` → `/patients`)
-- Click **Hospital Admin** quick-fill (`admin@jeevansetu.health`) and sign in.
-- On `/dashboard`, point out that all 5 KPIs, Priority Cases, Recent Agent Activity, and Upcoming Appointments are queried directly from the database (zero fabricated numbers).
-- Open `/patients` and click into **Arjun Deshmukh** (`/patients/[id]`) to show discharge instructions, monitored red-flag symptoms, active care plans, appointments, and WhatsApp conversation transcript.
+---
 
-## Minute 1:30 – 3:00 | Agent Operations Centre & Scenario A + B (`/agent`)
-- Navigate to `/agent` (**Agent Operations Centre**).
-- Point out the honest Kipps.AI integration banner (clearly showing `LOCAL DEVELOPMENT SIMULATOR` unless live Kipps credentials are supplied).
-- Click **Run Live Scenario** on **Scenario A: Missed Appointment** — watch the workflow create a care task, fetch patient context, offer verified Cardiology OPD slots, process the patient's Option 1 selection, reserve the slot in `PENDING_APPROVAL`, and transition to `ACTION_PENDING_APPROVAL`.
-- Inspect the **8-stage Workflow Lifecycle Tracker**, **Workflow Activity Timeline**, and **Tool Invocation History** (each showing `Authz verified` and latency).
-- Run **Scenario B: Financial Barrier** — highlight that the agent NEVER invents financial aid; it validates against hospital-configured assistance programs, logs a `SupportRequest`, flags the diagnostic order, schedules a 24-hour follow-up, and escalates to the coordinator.
+## 0:00 – 0:45 | Problem & Product Story (`/`)
+- Show `/` — **JeevanSetu Care Companion** and the tagline *"Beyond reminders. Towards resolution."*
+- Walk briefly through the 3 sample WhatsApp scenarios (`Missed follow-up`, `Financial barrier`, `Urgent symptoms`) to show why post-discharge reminders fail and why governed resolution + human escalation matter.
+- Click **Launch Console** → `/login`.
 
-## Minute 3:00 – 4:15 | Scenario C Safety Guardrail & Human-in-the-Loop (`/agent` → `/escalations`)
-- Click **Run Live Scenario** on **Scenario C: Concerning Symptoms**.
-- Show that the deterministic safety filter triggers immediately with zero AI delay, dispatches emergency guidance (108/112 + Hospital Emergency Desk), explicitly refuses to diagnose or prescribe, and creates a `CRITICAL` escalation.
-- Navigate to `/escalations`:
-  - **Acknowledge** the `CRITICAL` clinical alert with clinician notes.
-  - **Approve & Execute** the Scenario A afternoon Cardiology reschedule — observe the workflow advance through `ACTION_EXECUTED → VERIFICATION_PENDING → RESOLVED` and dispatch confirmation to the patient.
+## 0:45 – 1:30 | Hospital Console & Synthetic Patient Record (`/login` → `/dashboard` → `/patients`)
+- Sign in using **Hospital Admin** (`admin@jeevansetu.health`) under the clearly labeled `Synthetic demo access` selector.
+- Highlight DB-backed KPIs, Priority Cases, and **Arjun Deshmukh**'s discharge plan, red-flag symptom list, and WhatsApp conversation log.
 
-## Minute 4:15 – 5:00 | Operational Analytics & Governance (`/analytics` → `/settings`)
-- Open `/analytics` to show updated DB-derived completion trends, follow-up rates by care type, and escalation distribution.
-- Open `/settings` to show configurable hospital approval policies, Kipps.AI webhook/tool endpoints, RBAC staff roles, and the **Immutable Audit Trail** containing every action just performed during the demo.
+## 1:30 – 3:00 | Track 02 Multi-Step Workflows — Scenario A & B (`/agent`)
+- Show the **Agent Operations Centre** status banner (explicitly distinguishing `INBOUND API FUNCTIONS READY` vs. `OUTBOUND CAMPAIGNS: LOCAL SIMULATOR` when `KIPPS_WEBHOOK_TRIGGER_URL` is absent).
+- **Scenario A — Missed Appointment (8 automated state steps):**
+  1. `DETECTED` → `PATIENT_CONTACTED` → fetches patient context & care plan (`get_patient_context`, `get_care_plan`, `get_pending_tasks`).
+  2. Patient reports morning work conflict → `BARRIER_IDENTIFIED` → queries OPD slots (`get_available_appointments`).
+  3. Patient selects afternoon slot → `request_appointment_booking` enforces mandatory coordinator approval (`ACTION_PENDING_APPROVAL` — AI cannot bypass policy).
+- **Scenario B — Financial Barrier:**
+  - Demonstrates JeevanSetu **never invents discounts or aid**; validates against hospital-approved assistance programs (`create_support_request`), flags diagnostic order (`request_diagnostic_coordination`), schedules 24h follow-up (`schedule_follow_up`), and escalates to staff.
+
+## 3:00 – 4:15 | Scenario C Clinical Safety & Human Handoff (`/agent` → `/escalations`)
+- Run **Scenario C — Urgent Symptoms**:
+  - Deterministic red-flag guardrail triggers **with zero AI delay**, sends emergency guidance (`108` / `112` + Hospital Emergency Desk), refuses to diagnose/prescribe, creates a `CRITICAL` escalation, and transitions to `ESCALATED`.
+  - Subsequent inbound patient messages while `ESCALATED` keep **routine AI automation strictly paused** (`automation_paused: true`, `agent_reply: null`).
+- Open `/escalations`:
+  - **Acknowledge** the `CRITICAL` alert with clinician notes (status stays `ACKNOWLEDGED` — never falsely claimed clinically resolved).
+  - **Approve & Execute** Scenario A's reschedule → transitions `ACTION_EXECUTED → VERIFICATION_PENDING → RESOLVED` and dispatches confirmation.
+
+## 4:15 – 5:00 | Kipps.AI Architecture, Governance & Submission Wrap (`/settings` + Kipps Tab)
+- Show `/settings` immutable audit log capturing every workflow transition, tool call, approval, and safety escalation.
+- Briefly show the **Kipps.AI** tab (`JeevanSetu Care Companion` with 12 registered functions + `Automatic Agent Handover on Inactivity = OFF`), and note any open platform discrepancy documented in [KIPPS_SUPPORT_REPORT.md](KIPPS_SUPPORT_REPORT.md) honestly.
