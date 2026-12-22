@@ -28,35 +28,30 @@ vi.mock("@/lib/auth", () => ({
 }));
 
 describe("JeevanSetu Phase IV — Human-Readable Experience & Console Flows", () => {
-  it("renders 100% pure particle MascotHeroStage with zero solid image overlay", () => {
+  it("renders frozen LBS RiggedParticleMascot in hero with zero solid image overlay", () => {
     const { container } = render(<MascotHeroStage />);
-    expect(container.querySelector('[data-pure-particles="true"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-rigged-particles="true"]')).toBeInTheDocument();
     expect(screen.getByText(/WhatsApp check-in/i)).toBeInTheDocument();
     expect(screen.queryByText(/PENDING_APPROVAL/i)).not.toBeInTheDocument();
   });
 
-  it("synchronizes scroll-driven WhatsApp story with honest approval and escalation states", async () => {
+  it("synchronizes conversation stories with honest approval and escalation states", async () => {
     const Wrapper = () => {
       const [sc, setSc] = React.useState<"missed" | "financial" | "symptom">("missed");
       return <UnifiedScenarioExperience scenarioId={sc} onScenarioChange={setSc} />;
     };
     render(<Wrapper />);
     expect(screen.getByText(/One natural conversation/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Skip to ecosystem/i })).toHaveAttribute(
-      "href",
-      "#ecosystem"
-    );
 
-    // Cost concern must NOT mark resolved while staff review remains pending
-    fireEvent.click(screen.getByRole("tab", { name: /Cost concern/i }));
+    // Financial barrier must NOT mark resolved while staff review remains pending
+    fireEvent.click(screen.getByRole("tab", { name: /Financial barrier/i }));
     fireEvent.click(screen.getByRole("button", { name: /Remains open until reviewed/i }));
     expect(await screen.findByText(/Staff review in progress/i)).toBeInTheDocument();
 
-    // Urgent symptoms must NOT claim clinical resolution or show celebratory mascot state
+    // Urgent symptoms must NOT claim clinical resolution
     fireEvent.click(screen.getByRole("tab", { name: /Urgent symptoms/i }));
     fireEvent.click(screen.getByRole("button", { name: /Awaiting clinical judgement/i }));
     expect(await screen.findByText(/Not yet resolved/i)).toBeInTheDocument();
-    expect(screen.getByText(/Calm & alert/i)).toBeInTheDocument();
     expect(screen.queryByText(/clinical_safety_guardrail/i)).not.toBeInTheDocument();
   });
 

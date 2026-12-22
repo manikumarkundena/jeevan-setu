@@ -25,7 +25,7 @@ import {
   ScrollReveal,
 } from "@/components/motion/MotionPrimitives";
 import { MascotHeroStage } from "@/components/landing/MascotHeroStage";
-import { LivingParticleMascot } from "@/components/particles/LivingParticleMascot";
+import { RiggedParticleMascot } from "@/components/particles/RiggedParticleMascot";
 import { ProblemFlowStory } from "@/components/landing/ProblemFlowStory";
 import { CareNetworkInteractive } from "@/components/landing/CareNetworkInteractive";
 import { UnifiedScenarioExperience } from "@/components/landing/UnifiedScenarioExperience";
@@ -145,12 +145,11 @@ export default function LandingPage() {
             <div className="min-w-0 lg:col-span-6">
               <HeadlineWords
                 lines={[
-                  "No patient should",
-                  "fall through the cracks",
-                  "after discharge.",
+                  "Care shouldn't end",
+                  "at discharge.",
                 ]}
-                highlightWords={["fall", "through", "cracks"]}
-                className="type-hero text-[#103F33]"
+                highlightWords={["end", "discharge."]}
+                className="type-hero text-[#073B32]"
               />
 
               <motion.p
@@ -159,8 +158,8 @@ export default function LandingPage() {
                 transition={{ duration: MOTION_DURATION.section, delay: 0.1, ease: EASE_PREMIUM }}
                 className="type-body-lg mt-6 max-w-xl text-[#3F5349]"
               >
-                JeevanSetu checks in after hospital discharge, listens when life gets in the way,
-                and helps your care team bring every patient safely back on track.
+                JeevanSetu helps care teams identify missed follow-ups, understand patient
+                barriers and coordinate the next step through supervised WhatsApp conversations.
               </motion.p>
 
               <motion.div
@@ -172,17 +171,17 @@ export default function LandingPage() {
                 <MagneticWrap>
                   <a
                     href="#experience"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#087F5B] px-6 py-3.5 text-[15px] font-bold text-white shadow-[0_10px_28px_rgba(8,127,91,0.30)] transition-all duration-150 hover:bg-[#103F33] active:scale-[0.98]"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#087F5B] px-6 py-3.5 text-[15px] font-bold text-white shadow-[0_10px_28px_rgba(8,127,91,0.30)] transition-all duration-150 hover:bg-[#073B32] active:scale-[0.98]"
                   >
-                    See how it works
+                    Explore patient journey
                     <ArrowRight className="h-4 w-4" />
                   </a>
                 </MagneticWrap>
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#CBDAD1] bg-white/95 px-6 py-3.5 text-[15px] font-bold text-[#103F33] shadow-xs transition-all duration-150 hover:border-[#087F5B]/45 hover:bg-[#E9F5EE]/75 active:scale-[0.98]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#CBDAD1] bg-white/95 px-6 py-3.5 text-[15px] font-bold text-[#073B32] shadow-xs transition-all duration-150 hover:border-[#087F5B]/45 hover:bg-[#E9F5EE]/75 active:scale-[0.98]"
                 >
-                  Launch Console
+                  Launch console
                 </Link>
               </motion.div>
 
@@ -350,12 +349,10 @@ export default function LandingPage() {
               </div>
 
               <div className="relative flex justify-center lg:col-span-4 lg:justify-end">
-                <LivingParticleMascot
-                  shape="teddy"
-                  behavior="welcome"
-                  poseSrc="/images/mascot/welcome.png"
+                <RiggedParticleMascot
+                  animation="nod"
                   desktopCount={18000}
-                  className="h-[250px] w-[250px] sm:h-[310px] sm:w-[310px]"
+                  className="h-[250px] w-[250px] sm:h-[300px] sm:w-[300px]"
                 />
               </div>
             </div>

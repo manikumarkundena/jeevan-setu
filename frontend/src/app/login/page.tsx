@@ -18,7 +18,7 @@ import { useAuth } from "@/lib/auth";
 import { ApiError } from "@/lib/api";
 import { BrandLogo, Button } from "@/components/ui/Primitives";
 import { EASE_PREMIUM, MOTION_DURATION } from "@/components/motion/MotionPrimitives";
-import { LivingParticleMascot } from "@/components/particles/LivingParticleMascot";
+import { RiggedParticleMascot } from "@/components/particles/RiggedParticleMascot";
 
 const DEMO_ACCOUNTS = [
   {
@@ -178,12 +178,10 @@ export default function LoginPage() {
             </div>
           </motion.div>
 
-          <LivingParticleMascot
-            shape="teddy"
-            behavior="welcome"
-            poseSrc="/images/mascot/welcome.png"
+          <RiggedParticleMascot
+            animation="wave"
             desktopCount={22000}
-            className="h-[310px] w-[310px] sm:h-[390px] sm:w-[390px] lg:h-[58vh] lg:w-[58vh] lg:max-h-[560px] lg:max-w-[560px]"
+            className="h-[300px] w-[300px] sm:h-[380px] sm:w-[380px] lg:h-[56vh] lg:w-[56vh] lg:max-h-[540px] lg:max-w-[540px]"
           />
         </div>
 
