@@ -37,16 +37,34 @@ def kipps_integration_status(
 ) -> dict:
     settings = get_settings()
     mode = settings.resolved_kipps_mode
-    is_live = mode == "kipps_live"
+    is_outbound_live = mode == "kipps_live"
+    is_inbound_live = settings.inbound_tool_mode == "live_authenticated"
+    if is_outbound_live:
+        banner = "Connected to Live Kipps.AI API / Webhook Trigger Node (outbound campaigns and inbound API functions ready)."
+    elif is_inbound_live:
+        banner = (
+            "INBOUND API FUNCTIONS READY (authenticated live tool callbacks) · "
+            "OUTBOUND CAMPAIGNS IN LOCAL SIMULATOR MODE (KIPPS_WEBHOOK_TRIGGER_URL not configured). "
+            "Proactive outbound messages are simulated locally unless dispatched by an active Kipps WhatsApp Agent chat."
+        )
+    else:
+        banner = (
+            "LOCAL DEVELOPMENT SIMULATOR ACTIVE — Kipps.AI API credentials are not configured in this environment. "
+            "Outbound messages are simulated locally and NOT sent via live WhatsApp."
+        )
     return {
         "provider": "kipps_ai",
         "mode": mode,
-        "is_live": is_live,
-        "is_simulated": not is_live,
+        "is_live": is_outbound_live,
+        "is_simulated": not is_outbound_live,
+        "capabilities": settings.kipps_capabilities,
         "credentials_configured": {
             "kipps_api_key": bool(settings.kipps_api_key.strip()),
             "kipps_webhook_trigger_url": bool(settings.kipps_webhook_trigger_url.strip()),
             "kipps_webhook_secret": bool(settings.kipps_webhook_secret.strip()),
+            "kipps_tool_callback_key": bool(settings.kipps_tool_callback_key.strip()),
+            "kipps_webhook_secret_non_default": settings.inbound_webhook_mode == "live_authenticated",
+            "kipps_tool_callback_key_non_default": is_inbound_live,
         },
         "supported_events": [
             "message.received",
@@ -61,11 +79,7 @@ def kipps_integration_status(
             "tool_function_callback": "/api/v1/integrations/kipps/functions/{tool_name}",
             "local_simulator_dispatch": "/api/v1/integrations/kipps/simulate-inbound",
         },
-        "honest_status_banner": (
-            "Connected to Live Kipps.AI API / Webhook Trigger Node."
-            if is_live
-            else "LOCAL DEVELOPMENT SIMULATOR ACTIVE — Kipps.AI API credentials are not configured in this environment. Outbound messages are simulated locally and NOT sent via live WhatsApp."
-        ),
+        "honest_status_banner": banner,
     }
 
 
@@ -143,6 +157,8 @@ async def kipps_inbound_webhook(
     return {
         "accepted": True,
         "verified_signature": True,
+        "inbound_webhook_mode": settings.inbound_webhook_mode,
+        "outbound_integration_mode": settings.resolved_kipps_mode,
         "integration_mode": settings.resolved_kipps_mode,
         "is_simulated": settings.resolved_kipps_mode != "kipps_live",
         "result": outcome,
@@ -315,7 +331,10 @@ def kipps_outbound_api_function(
         "tool_name": tool_name,
         "status": "SUCCEEDED",
         "workflow_id": str(workflow.id),
-        "integration_mode": settings.resolved_kipps_mode,
-        "is_simulated": settings.resolved_kipps_mode != "kipps_live",
+        "execution_source": "kipps_api_function",
+        "inbound_tool_mode": settings.inbound_tool_mode,
+        "outbound_integration_mode": settings.resolved_kipps_mode,
+        "integration_mode": settings.inbound_tool_mode,
+        "is_simulated": False,
         "output": output,
     }

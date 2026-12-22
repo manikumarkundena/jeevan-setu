@@ -2,8 +2,10 @@
 
 **Tagline:** *Beyond reminders. Towards resolution.*  
 **Category:** Agentic Healthcare Operations / Post-Discharge Care Coordination  
+**Hackathon Track:** Build for New Age India 2026 — **Track 02: Support (WhatsApp Resolution + Escalation, 3+ automated steps)**  
+**Revised Deadline:** December 23, 2026, 11:59 PM IST  
 **Repository:** https://github.com/manikumarkundena/jeevan-setu  
-**Release Branch:** `feature/living-particle-experience` (baseline `main` preserved at `06524a5`, tag `v1.0-pre-particle`)
+**Release Branch:** `feature/living-particle-experience` (pushed & verified on GitHub; baseline `main` preserved at `06524a5`, tag `v1.0-pre-particle`)
 
 ---
 
@@ -29,9 +31,10 @@ After hospital discharge, patients frequently miss follow-up appointments or del
 | Auth, JWT, Refresh & RBAC (`hospital_admin`, `care_coordinator`, `clinical_reviewer`) | **Live & Verified** | Unauthenticated & non-admin writes return `401`/`403` |
 | Database Persistence | **Live (SQLite Fallback)** | Persistent `backend/jeevansetu.db`; PostgreSQL 16 ready via `docker-compose.yml` & `render.yaml` |
 | Human Approvals & Clinical Escalations | **Live & Verified** | Persisted workflows: `RESOLVED`, `ESCALATED`, `ACTION_PENDING_APPROVAL` |
-| Kipps.AI / WhatsApp Outbound & Inbound | **Simulated (`local_simulator`)** | No `KIPPS_API_KEY` or webhook trigger URL configured locally; HMAC-SHA256 verification (`X-Kipps-Signature`), `X-JeevanSetu-Tool-Key`, `event_id` idempotency, delivery status events & opt-out rules are **implemented and verified** |
-| Landing Page Sample Conversations | **Synthetic Demo Data** | Isolated deterministic sample scenarios clearly labelled in UI |
-| Public Cloud Deployment | **Blueprints Ready (Not Yet Deployed)** | No Vercel/Render/Neon tokens locally; ready in `render.yaml`, `frontend/vercel.json`, `docs/DEPLOYMENT.md` |
+| Kipps.AI Inbound API Functions (`POST /functions/{tool_name}`) | **Live-Authenticated Ready** | Decoupled from outbound campaign mode; reports `execution_source: "kipps_api_function"`, `is_simulated: false`, `inbound_api_functions: "live_authenticated"` when non-default `KIPPS_TOOL_CALLBACK_KEY` is configured. All 9 functions registered in Kipps (`1/9` real key confirmed set; `8/9` still awaiting private key paste). |
+| Kipps.AI Outbound Campaigns / Proactive Templates | **Simulated (`local_simulator`)** | Secondary priority for Track 02. `KIPPS_API_KEY` is verified (`Authorization: Api-Key`, `HTTP 200`); `KIPPS_WEBHOOK_TRIGGER_URL` is not yet configured. |
+| Kipps.AI Live WhatsApp Replies (End-to-End) | **Pending Kipps Support / Dedicated Test Number** | Meta → Kipps delivery is live (`LIVE`, `APPROVED`, Coexistence). Documented discrepancies & questions are tracked in [KIPPS_SUPPORT_REPORT.md](KIPPS_SUPPORT_REPORT.md). |
+| Public Cloud Deployment | **Ready (Vercel + Render Blueprints)** | `render.yaml`, `frontend/vercel.json`, `docs/DEPLOYMENT.md` audited; `NEXT_PUBLIC_API_URL` takes base origin **without** `/api/v1`. |
 
 ---
 

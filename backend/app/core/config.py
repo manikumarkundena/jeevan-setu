@@ -56,11 +56,38 @@ class Settings(BaseSettings):
 
     @property
     def resolved_kipps_mode(self) -> Literal["kipps_live", "local_simulator"]:
+        """Outbound campaign/trigger dispatch mode (requires API key + webhook trigger URL)."""
         if self.kipps_integration_mode == "local_simulator":
             return "local_simulator"
         if self.kipps_api_key.strip() and self.kipps_webhook_trigger_url.strip():
             return "kipps_live"
         return "local_simulator"
+
+    @property
+    def inbound_tool_mode(self) -> Literal["live_authenticated", "dev_default_secret"]:
+        """Independent status for Kipps.AI -> JeevanSetu Outbound API Function callbacks."""
+        key = self.kipps_tool_callback_key.strip()
+        if key and key != "dev-kipps-tool-key-change-in-prod":
+            return "live_authenticated"
+        return "dev_default_secret"
+
+    @property
+    def inbound_webhook_mode(self) -> Literal["live_authenticated", "dev_default_secret"]:
+        """Independent status for HMAC-SHA256 inbound webhook verification."""
+        sec = self.kipps_webhook_secret.strip()
+        if sec and sec != "dev-kipps-webhook-secret-change-in-prod":
+            return "live_authenticated"
+        return "dev_default_secret"
+
+    @property
+    def kipps_capabilities(self) -> dict[str, object]:
+        return {
+            "inbound_api_functions": self.inbound_tool_mode,
+            "inbound_webhooks": self.inbound_webhook_mode,
+            "outbound_campaigns": self.resolved_kipps_mode,
+            "kipps_api_key_configured": bool(self.kipps_api_key.strip()),
+            "kipps_webhook_trigger_configured": bool(self.kipps_webhook_trigger_url.strip()),
+        }
 
     @property
     def is_postgres(self) -> bool:

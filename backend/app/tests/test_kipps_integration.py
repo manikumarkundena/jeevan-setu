@@ -336,3 +336,32 @@ def test_kipps_function_callback_hardening_phone_correlation_and_allowlist(
     assert list_resp.status_code == 200
     assert "get_available_appointments" in list_resp.json()["tools"]
     assert "update_workflow_status" not in list_resp.json()["tools"]
+
+    # 5. Live authenticated tool execution is NOT falsely labeled simulated
+    # even when outbound campaign webhook trigger URL is unconfigured
+    assert by_phone.json()["execution_source"] == "kipps_api_function"
+    assert by_phone.json()["is_simulated"] is False
+    assert "inbound_tool_mode" in by_phone.json()
+    assert "outbound_integration_mode" in by_phone.json()
+
+
+def test_health_ready_decouples_inbound_and_outbound_capabilities(client: TestClient) -> None:
+    cfg = Settings(
+        _env_file=None,
+        kipps_api_key="test-key-only",
+        kipps_webhook_trigger_url="",
+        kipps_tool_callback_key="strong-unique-tool-callback-key-32bytes",
+        kipps_webhook_secret="strong-unique-webhook-secret-32bytes",
+    )
+    caps = cfg.kipps_capabilities
+    assert caps["inbound_api_functions"] == "live_authenticated"
+    assert caps["inbound_webhooks"] == "live_authenticated"
+    assert caps["outbound_campaigns"] == "local_simulator"
+    assert caps["kipps_api_key_configured"] is True
+    assert caps["kipps_webhook_trigger_configured"] is False
+
+    health = client.get("/api/v1/health/ready")
+    assert health.status_code == 200
+    assert "kipps_capabilities" in health.json()
+    assert "inbound_api_functions" in health.json()["kipps_capabilities"]
+    assert "outbound_campaigns" in health.json()["kipps_capabilities"]

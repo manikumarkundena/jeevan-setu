@@ -110,6 +110,7 @@ Full landing page capture: [docs/screenshots/landing-full.png](docs/screenshots/
 ## Documentation
 
 - [Internship & Hackathon Submission Summary](docs/SUBMISSION_SUMMARY.md)
+- [Kipps.AI Technical Support Report (Track 02 Discrepancies)](docs/KIPPS_SUPPORT_REPORT.md)
 - [Architecture & Database Design](docs/ARCHITECTURE.md)
 - [Kipps.AI WhatsApp Setup & Integration Guide](docs/KIPPS_INTEGRATION.md)
 - [Cloud Deployment Guide (Vercel + Render + Neon)](docs/DEPLOYMENT.md)

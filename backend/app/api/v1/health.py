@@ -34,6 +34,7 @@ def readiness(db: Session = Depends(get_db)) -> dict:
         "database": "postgresql" if settings.is_postgres else "sqlite_local_fallback",
         "kipps_integration_mode": settings.resolved_kipps_mode,
         "kipps_is_simulated": settings.resolved_kipps_mode != "kipps_live",
+        "kipps_capabilities": settings.kipps_capabilities,
         "synthetic_demo_mode": settings.synthetic_demo_mode,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
