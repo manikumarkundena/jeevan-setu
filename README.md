@@ -93,9 +93,25 @@ npm run build
 
 ---
 
+## Screenshots (Synthetic Demo Data)
+
+| Desktop Hero (`1440×900`) | Login Workspace |
+| :---: | :---: |
+| ![JeevanSetu Desktop Hero](docs/screenshots/hero-desktop.png) | ![JeevanSetu Login](docs/screenshots/login-desktop.png) |
+
+| Tablet (`768×1024`) | Mobile (`390px`) |
+| :---: | :---: |
+| ![JeevanSetu Tablet Hero](docs/screenshots/hero-tablet.png) | ![JeevanSetu Mobile Hero](docs/screenshots/hero-mobile.png) |
+
+Full landing page capture: [docs/screenshots/landing-full.png](docs/screenshots/landing-full.png).
+
+---
+
 ## Documentation
 
+- [Internship & Hackathon Submission Summary](docs/SUBMISSION_SUMMARY.md)
 - [Architecture & Database Design](docs/ARCHITECTURE.md)
 - [Kipps.AI WhatsApp Setup & Integration Guide](docs/KIPPS_INTEGRATION.md)
+- [Cloud Deployment Guide (Vercel + Render + Neon)](docs/DEPLOYMENT.md)
 - [5-Minute Hackathon Demo Script](docs/DEMO_SCRIPT.md)
 - [Known Limitations & Clinical Governance](docs/LIMITATIONS.md)
