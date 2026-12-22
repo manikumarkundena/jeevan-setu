@@ -307,14 +307,32 @@ def kipps_outbound_api_function(
         workflow = db.get(AgentWorkflow, wf_uuid)
         if not workflow:
             raise NotFoundError("Agent workflow")
+        if raw_phone and str(raw_phone).strip():
+            bound_patient = db.get(Patient, workflow.patient_id)
+            if not bound_patient or bound_patient.phone.strip() != str(raw_phone).strip():
+                raise AuthorizationError(
+                    "Provided phone does not match the patient bound to workflow_id."
+                )
     elif raw_phone and str(raw_phone).strip():
         workflow = _resolve_active_workflow_by_phone(db, str(raw_phone))
     else:
         raise WorkflowTransitionError("Provide either workflow_id (UUID) or phone (E.164) to correlate the workflow.")
 
     tool_args = {
-        k: v for k, v in body.items() if k not in {"workflow_id", "phone", "idempotency_key"}
+        k: v
+        for k, v in body.items()
+        if k not in {"workflow_id", "phone", "idempotency_key", "require_approval_override"}
     }
+    # Strict workflow-patient & workflow-task binding: never allow an untrusted caller
+    # parameter to pivot to another patient or care task inside the same hospital tenant.
+    if "patient_id" in tool_args and str(tool_args["patient_id"]).strip() != str(workflow.patient_id):
+        raise AuthorizationError(
+            "Cross-patient access denied: patient_id does not match the active workflow."
+        )
+    if "care_task_id" in tool_args and str(tool_args["care_task_id"]).strip() != str(workflow.care_task_id):
+        raise AuthorizationError(
+            "Cross-task access denied: care_task_id does not match the active workflow."
+        )
     if tool_name in PATIENT_SCOPED_AUTOFILL_TOOLS and "patient_id" not in tool_args:
         tool_args["patient_id"] = str(workflow.patient_id)
     if tool_name in {"request_appointment_booking", "request_diagnostic_coordination", "schedule_follow_up"} and "care_task_id" not in tool_args:

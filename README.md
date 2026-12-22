@@ -2,6 +2,10 @@
 
 **Beyond reminders. Towards resolution.**
 
+**Live Production Frontend (Vercel):** https://jeevansetu-11.vercel.app  
+**Live Production Backend (Render + Neon PostgreSQL 16):** https://jeevansetu-api-doda.onrender.com (`/api/v1/health/ready`, `/docs`)  
+**Hackathon:** Build for New Age India 2026 (Kipps.AI Season 2) — **Track 02: Support** (*Revised Deadline: December 23, 2026, 11:59 PM IST*)
+
 JeevanSetu is an autonomous post-discharge patient care-gap resolution platform built for hospitals. It pairs proactive, multilingual WhatsApp coordination (via **Kipps.AI**) with a persistent, policy-governed agentic workflow engine and human-in-the-loop clinical oversight.
 
 > **Important Prototype Notice:** This hackathon build uses **synthetic patient records** (`is_synthetic=true`) and is **not clinically certified or production-ready for real patient deployment** without regulatory (HIPAA / DISHA / DPDP), security, clinical validation, and operational governance reviews. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).

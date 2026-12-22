@@ -365,3 +365,44 @@ def test_health_ready_decouples_inbound_and_outbound_capabilities(client: TestCl
     assert "kipps_capabilities" in health.json()
     assert "inbound_api_functions" in health.json()["kipps_capabilities"]
     assert "outbound_campaigns" in health.json()["kipps_capabilities"]
+
+
+def test_kipps_function_blocks_cross_patient_and_mismatched_phone_binding(
+    client: TestClient, db_session: Session
+) -> None:
+    tool_key = get_settings().kipps_tool_callback_key
+    hdr = {"X-JeevanSetu-Tool-Key": tool_key}
+
+    wf1 = db_session.execute(select(AgentWorkflow).limit(1)).scalar_one()
+    other_patient = db_session.execute(
+        select(Patient).where(Patient.id != wf1.patient_id).limit(1)
+    ).scalar_one()
+
+    # 1. Supplying another patient's patient_id with wf1's workflow_id -> 403
+    r_pat = client.post(
+        "/api/v1/integrations/kipps/functions/get_patient_context",
+        json={"workflow_id": str(wf1.id), "patient_id": str(other_patient.id)},
+        headers=hdr,
+    )
+    assert r_pat.status_code == 403, r_pat.text
+
+    # 2. Supplying another patient's phone with wf1's workflow_id -> 403
+    r_phone = client.post(
+        "/api/v1/integrations/kipps/functions/get_patient_context",
+        json={"workflow_id": str(wf1.id), "phone": other_patient.phone},
+        headers=hdr,
+    )
+    assert r_phone.status_code == 403, r_phone.text
+
+    # 3. Supplying mismatched care_task_id -> 403
+    r_task = client.post(
+        "/api/v1/integrations/kipps/functions/schedule_follow_up",
+        json={
+            "workflow_id": str(wf1.id),
+            "care_task_id": "00000000-0000-0000-0000-000000000099",
+            "follow_up_in_hours": 24,
+            "reason": "Cross-task probe",
+        },
+        headers=hdr,
+    )
+    assert r_task.status_code == 403, r_task.text

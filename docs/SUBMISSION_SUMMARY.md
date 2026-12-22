@@ -23,24 +23,25 @@ After hospital discharge, patients frequently miss follow-up appointments or del
 
 ---
 
-## 2. Honest Integration Matrix (Live vs. Simulated)
+## 2. Honest Integration Matrix (Live vs. Direct API vs. Simulated)
 
 | Capability | Status in This Build | Notes |
 | :--- | :--- | :--- |
-| FastAPI Backend & REST API (30 paths) | **Live & Verified** | Running locally on `http://127.0.0.1:8000` |
-| Auth, JWT, Refresh & RBAC (`hospital_admin`, `care_coordinator`, `clinical_reviewer`) | **Live & Verified** | Unauthenticated & non-admin writes return `401`/`403` |
-| Database Persistence | **Live (SQLite Fallback)** | Persistent `backend/jeevansetu.db`; PostgreSQL 16 ready via `docker-compose.yml` & `render.yaml` |
-| Human Approvals & Clinical Escalations | **Live & Verified** | Persisted workflows: `RESOLVED`, `ESCALATED`, `ACTION_PENDING_APPROVAL` |
-| Kipps.AI Inbound API Functions (`POST /functions/{tool_name}`) | **Live-Authenticated Ready** | Decoupled from outbound campaign mode; reports `execution_source: "kipps_api_function"`, `is_simulated: false`, `inbound_api_functions: "live_authenticated"` when non-default `KIPPS_TOOL_CALLBACK_KEY` is configured. All 9 functions registered in Kipps (`1/9` real key confirmed set; `8/9` still awaiting private key paste). |
-| Kipps.AI Outbound Campaigns / Proactive Templates | **Simulated (`local_simulator`)** | Secondary priority for Track 02. `KIPPS_API_KEY` is verified (`Authorization: Api-Key`, `HTTP 200`); `KIPPS_WEBHOOK_TRIGGER_URL` is not yet configured. |
-| Kipps.AI Live WhatsApp Replies (End-to-End) | **Pending Kipps Support / Dedicated Test Number** | Meta → Kipps delivery is live (`LIVE`, `APPROVED`, Coexistence). Documented discrepancies & questions are tracked in [KIPPS_SUPPORT_REPORT.md](KIPPS_SUPPORT_REPORT.md). |
-| Public Cloud Deployment | **Ready (Vercel + Render Blueprints)** | `render.yaml`, `frontend/vercel.json`, `docs/DEPLOYMENT.md` audited; `NEXT_PUBLIC_API_URL` takes base origin **without** `/api/v1`. |
+| Production Frontend (Vercel) | **LIVE & Verified (`200 OK`, strict TLS)** | **`https://jeevansetu-11.vercel.app`** — zero CORS errors, all routes load live Postgres records |
+| Production Backend (Render Free `$0/mo`) | **LIVE & Verified (`200 OK`, strict TLS)** | **`https://jeevansetu-api-doda.onrender.com`** (Python `3.12.8`, cold start `50.97s`, avg warm `549 ms`) |
+| Production Database (Neon Free `$0/mo`) | **LIVE (PostgreSQL 16)** | AWS Singapore `ap-southeast-1`, `alembic upgrade head` clean (`6c3f7c6feb63`), 18 tenant-isolated tables |
+| Auth, JWT, Refresh & RBAC | **LIVE & Verified** | `15 / 15` live prod smoke tests passed; unauth `/patients` & missing keys → `401`; non-admin writes → `403` |
+| Cross-Patient Tool Isolation | **Hardened & Verified** | Mismatched `patient_id`, `care_task_id`, or `phone` against `workflow_id` now strictly rejected with **`403`** |
+| Human Approvals & Clinical Escalations | **LIVE & Verified** | Scenarios A & B → `RESOLVED` persisted in Postgres; Scenario C → `CRITICAL` escalation + clinician `ACKNOWLEDGE` + **post-escalation AI pause** |
+| Kipps.AI 9 API Functions (Dashboard + Direct Tests) | **9 / 9 `REAL_VALUE_SET` on Render URL (`POST`)** | All 9 URLs point to `https://jeevansetu-api-doda.onrender.com/api/v1/integrations/kipps/functions/{name}`, `ngrok` header removed, `Content-Type: application/json` + identical non-placeholder `X-JeevanSetu-Tool-Key` verified across all 9. Strict-TLS tests reject missing/placeholder keys (`401`). Local positive schema tests return `200`, `is_simulated: false`. |
+| Kipps.AI Outbound Campaigns / Proactive Templates | **Simulated (`local_simulator`)** | Secondary priority for Track 02 (`KIPPS_WEBHOOK_TRIGGER_URL` unconfigured). `KIPPS_API_KEY` verified `200` via `Authorization: Api-Key`. |
+| Actual Kipps-Originated Live WhatsApp Turn | **Blocked Upstream (Open Ticket)** | Meta → Kipps delivery is live (`LIVE`, `APPROVED`, Coexistence). All `4 / 4` Inbox threads (`1` self-test + `3` personal) remain **`MANUAL`** with no per-thread AI switch rendered (`/inbox` `404`). Do **not** enable automation on personal chats. See [KIPPS_SUPPORT_REPORT.md](KIPPS_SUPPORT_REPORT.md). |
 
 ---
 
 ## 3. Verified Quality, Security & Test Evidence
 
-- **Backend Automated Tests (`pytest -q`):** **20 / 20 passed** (`84.66s`, 1 Starlette deprecation warning)
+- **Backend Automated Tests (`pytest -q`):** **23 / 23 passed** (`106.29s`, 1 Starlette deprecation warning) — includes cross-patient / mismatched-phone / mismatched-task isolation (`403`), post-escalation AI pause, and capability decoupling.
 - **Frontend TypeScript (`npm run typecheck`):** **0 errors**
 - **Frontend Automated Tests (`vitest run`):** **6 / 6 passed**
 - **Frontend Production Build (`next build`):** **12 / 12 routes compiled** (`/` = `19.1 kB` / `189 kB` First Load JS; `/login` = `5.46 kB` / `176 kB`)
@@ -70,11 +71,8 @@ Walkthrough guide: [DEMO_SCRIPT.md](DEMO_SCRIPT.md)
 
 ---
 
-## 5. Remaining External Blockers (Manual Actions Required)
+## 5. Remaining External Blockers (Honest Status)
 
-1. **GitHub Push (`HTTP 403`):** Local GitHub CLI / credential is authenticated as `manikumar-kundena` (with hyphen), whereas `origin` is `manikumarkundena/jeevan-setu.git` (no hyphen). Add `manikumar-kundena` as a collaborator or re-authenticate as `manikumarkundena`, then push:
-   ```bash
-   git push origin main v1.0-pre-particle feature/living-particle-experience
-   ```
-2. **Cloud Hosting:** Deploy backend + Neon Postgres via `render.yaml` and frontend via Vercel (`frontend/vercel.json`) using [DEPLOYMENT.md](DEPLOYMENT.md).
-3. **Live WhatsApp / Kipps.AI:** Add `KIPPS_API_KEY`, `KIPPS_WEBHOOK_TRIGGER_URL`, and `KIPPS_WEBHOOK_SECRET` in Render env vars to switch from `local_simulator` to `kipps_live` (see [KIPPS_INTEGRATION.md](KIPPS_INTEGRATION.md)).
+1. **Kipps.AI `MANUAL`-Mode & Dedicated Test Number:** All `4 / 4` threads in `/whatsapp-logs/` stay in `MANUAL` mode with no per-thread `AI ↔ MANUAL` switch rendered (`/inbox` returns `404`), and `+91 ••••• ••615` receives real personal chats. Send [KIPPS_SUPPORT_REPORT.md](KIPPS_SUPPORT_REPORT.md) to Kipps technical support to obtain a dedicated test number / AI routing guidance.
+2. **Render Free-Tier Cold Start (`50.97s`):** Warm `https://jeevansetu-api-doda.onrender.com/api/v1/health/ready` ~60s before any live demo or Kipps test so requests hit warm latency (`~549 ms`).
+3. **Outbound Campaigns (`local_simulator`, secondary):** Optional for Track 02; requires an approved Meta template and Campaign Webhook Trigger URL (`KIPPS_WEBHOOK_TRIGGER_URL`) in Render.
