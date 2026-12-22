@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
   ArrowLeft,
@@ -46,6 +46,7 @@ const DEMO_ACCOUNTS = [
 export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
   const demoModeEnabled = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
 
   const [email, setEmail] = useState("");
@@ -86,13 +87,13 @@ export default function LoginPage() {
     <div className="flex min-h-screen flex-col bg-[#FAF9F5] lg:flex-row">
       {/* LEFT PANEL (~50%): Immersive Emerald Environment with Large Cardless 3D Mascot */}
       <div className="safety-surface relative flex flex-col justify-between overflow-hidden px-7 pt-8 pb-6 text-white lg:w-[50%] lg:min-h-screen lg:px-12 lg:pt-10 lg:pb-8">
-        {/* Atmospheric emerald/jade halo */}
+        {/* Atmospheric emerald/jade directional lighting */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[78%]"
           style={{
             background:
-              "radial-gradient(52% 62% at 50% 62%, rgba(25,167,122,0.34) 0%, rgba(16,63,51,0) 74%)",
+              "radial-gradient(52% 62% at 52% 56%, rgba(25,167,122,0.38) 0%, rgba(16,63,51,0) 74%), radial-gradient(34% 38% at 24% 82%, rgba(232,182,94,0.14) 0%, rgba(16,63,51,0) 72%)",
           }}
         />
 
@@ -145,13 +146,14 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Centerpiece: Large Open-Air 3D Care Companion (~58–68% visual height on desktop) */}
+        {/* Centerpiece: Large Open-Air 3D Care Companion (~62% visual height on desktop) */}
         <div className="relative z-10 mt-6 flex flex-1 items-end justify-center lg:mt-2">
-          {/* Floating Bubble 1 — Left (cleared above waving paw) */}
+          {/* Notification 1 — One-time arrival (no continuous float) */}
           <motion.div
-            animate={{ y: [0, -6, 0] }}
-            transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden sm:flex absolute left-2 top-[8%] xl:left-4 z-20 items-center gap-2.5 rounded-2xl border border-white/20 bg-white/12 px-4 py-2.5 text-white backdrop-blur-md shadow-[0_14px_32px_rgba(0,0,0,0.18)]"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.35, ease: EASE_PREMIUM }}
+            className="hidden sm:flex absolute left-1 top-[8%] xl:left-4 z-20 items-center gap-2.5 rounded-2xl border border-white/20 bg-white/12 px-4 py-2.5 text-white backdrop-blur-md shadow-[0_14px_32px_rgba(0,0,0,0.18)]"
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#19A77A] text-white">
               <CalendarCheck className="h-4 w-4" />
@@ -162,11 +164,12 @@ export default function LoginPage() {
             </div>
           </motion.div>
 
-          {/* Floating Bubble 2 — Right */}
+          {/* Notification 2 — One-time sequential arrival */}
           <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ duration: 5.4, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
-            className="hidden sm:flex absolute right-2 bottom-[24%] xl:right-6 z-20 items-center gap-2.5 rounded-2xl border border-white/20 bg-white/12 px-4 py-2.5 text-white backdrop-blur-md shadow-[0_14px_32px_rgba(0,0,0,0.18)]"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.72, ease: EASE_PREMIUM }}
+            className="hidden sm:flex absolute right-1 bottom-[22%] xl:right-5 z-20 items-center gap-2.5 rounded-2xl border border-white/20 bg-white/12 px-4 py-2.5 text-white backdrop-blur-md shadow-[0_14px_32px_rgba(0,0,0,0.18)]"
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E8B65E] text-[#103F33]">
               <HeartHandshake className="h-4 w-4" />
@@ -178,13 +181,13 @@ export default function LoginPage() {
           </motion.div>
 
           <motion.img
-            initial={{ y: 14, opacity: 0.92 }}
+            initial={prefersReducedMotion ? false : { y: 16, opacity: 0.92 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: MOTION_DURATION.cinematic, ease: EASE_PREMIUM }}
             src="/images/jeevansetu-mascot-hero.png"
             alt="JeevanSetu Care Companion"
             draggable={false}
-            className="relative z-10 h-[300px] w-auto object-contain select-none drop-shadow-[0_28px_42px_rgba(0,0,0,0.34)] sm:h-[380px] lg:h-[56vh] lg:max-h-[540px]"
+            className="relative z-10 h-[330px] w-auto object-contain select-none drop-shadow-[0_28px_46px_rgba(0,0,0,0.36)] sm:h-[420px] lg:h-[62vh] lg:max-h-[590px]"
           />
         </div>
 
@@ -213,7 +216,7 @@ export default function LoginPage() {
             Welcome back.
           </h2>
           <p className="mt-1.5 text-[15px] text-[#5C6D64]">
-            Sign in to your hospital workspace.
+            Authorized hospital staff sign in below.
           </p>
 
           {error && (
@@ -278,6 +281,14 @@ export default function LoginPage() {
           {/* Clearly Separated Demo Access Toggle (only rendered in demo mode) */}
           {demoModeEnabled && (
             <div className="mt-8 border-t border-[#E2EAE4] pt-6">
+              <div className="mb-2.5 flex items-center justify-between">
+                <span className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#5C6D64]">
+                  Synthetic demo access
+                </span>
+                <span className="rounded-full bg-[#E9F5EE] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#087F5B]">
+                  Sample data only
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setDemoOpen((o) => !o)}

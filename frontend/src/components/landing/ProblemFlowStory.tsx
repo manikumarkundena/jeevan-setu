@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
 import {
   AlertCircle,
   CalendarX2,
@@ -53,6 +53,7 @@ const JOURNEY_NODES = [
  * real-life interruption, and coordinated recovery — no play/replay toolbar needed.
  */
 export function ProblemFlowStory() {
+  const prefersReducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState(1);
   const [manualOverride, setManualOverride] = useState(false);
@@ -90,23 +91,25 @@ export function ProblemFlowStory() {
         </h2>
         <p className="type-body-lg mt-4 max-w-2xl text-[#4F6158]">
           Recovery rarely fails because patients don&apos;t care. It stalls when everyday obstacles
-          go unnoticed.
+          go unnoticed. Follow a sample journey from discharge to resolution below.
         </p>
       </div>
 
       {/* Subtle Chapter Selector (reflects scroll progress automatically) */}
-      <div className="flex flex-wrap gap-6 border-b border-[#DCE5DF]">
+      <div className="flex flex-wrap gap-6 border-b border-[#DCE5DF]" role="tablist" aria-label="Recovery pathway chapters">
         {CHAPTERS.map((p) => {
           const active = p.id === phase;
           return (
             <button
               key={p.id}
               type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => {
                 setManualOverride(true);
                 setPhase(p.id);
               }}
-              className={`relative pb-3.5 text-[13px] font-semibold transition-colors cursor-pointer ${
+              className={`relative pb-3.5 text-[13.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F5B]/40 rounded-t-md ${
                 active ? "text-[#103F33]" : "text-[#6D7D74] hover:text-[#103F33]"
               }`}
             >
@@ -131,30 +134,61 @@ export function ProblemFlowStory() {
         </div>
 
         <div className="relative">
-          {/* Smooth SVG Connecting Pathway */}
+          {/* Smooth Progressive SVG Connecting Pathway */}
           <svg
             aria-hidden="true"
             viewBox="0 0 1000 32"
             preserveAspectRatio="none"
             className="hidden md:block absolute top-6 left-10 right-10 h-8 w-[calc(100%-5rem)] pointer-events-none"
           >
+            <line x1="0" y1="16" x2="1000" y2="16" stroke="#E2EAE4" strokeWidth="3" />
             {phase === 0 && (
-              <line x1="0" y1="16" x2="1000" y2="16" stroke="#087F5B" strokeWidth="3" strokeOpacity="0.45" />
+              <motion.line
+                key="path-connected"
+                x1="0"
+                y1="16"
+                x2="1000"
+                y2="16"
+                stroke="#087F5B"
+                strokeWidth="3.2"
+                strokeOpacity="0.6"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                whileInView={{ pathLength: 1 }}
+                viewport={{ once: true, amount: "some" }}
+                transition={{ duration: 0.9, ease: EASE_PREMIUM }}
+              />
             )}
             {phase === 1 && (
               <>
-                <line x1="0" y1="16" x2="180" y2="16" stroke="#087F5B" strokeWidth="3" />
-                <line
-                  x1="210"
+                <motion.line
+                  key="path-int-1"
+                  x1="0"
                   y1="16"
-                  x2="790"
+                  x2="200"
+                  y2="16"
+                  stroke="#087F5B"
+                  strokeWidth="3.2"
+                  initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                  whileInView={{ pathLength: 1 }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{ duration: 0.45, ease: EASE_PREMIUM }}
+                />
+                <motion.line
+                  key="path-int-2"
+                  x1="215"
+                  y1="16"
+                  x2="785"
                   y2="16"
                   stroke="#E47767"
                   strokeWidth="3"
                   strokeDasharray="10 12"
+                  initial={prefersReducedMotion ? false : { opacity: 0.25 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{ duration: 0.55, delay: 0.25, ease: EASE_PREMIUM }}
                 />
                 <line
-                  x1="820"
+                  x1="805"
                   y1="16"
                   x2="1000"
                   y2="16"
@@ -165,14 +199,17 @@ export function ProblemFlowStory() {
               </>
             )}
             {phase === 2 && (
-              <line
+              <motion.line
+                key="path-repaired"
                 x1="0"
                 y1="16"
                 x2="1000"
                 y2="16"
-                stroke="#19A77A"
+                stroke="#087F5B"
                 strokeWidth="3.5"
-                className="animate-dash-flow"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.85, ease: EASE_PREMIUM }}
               />
             )}
           </svg>
