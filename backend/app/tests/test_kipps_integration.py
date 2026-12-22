@@ -288,8 +288,9 @@ def test_production_env_rejects_default_insecure_secrets() -> None:
     import pytest
     from pydantic import ValidationError
 
+    # Explicitly disable .env loading so this unit test always verifies the default-secret guard
     with pytest.raises(ValidationError):
-        Settings(app_env="production")
+        Settings(_env_file=None, app_env="production")
 
 
 def test_kipps_function_callback_hardening_phone_correlation_and_allowlist(

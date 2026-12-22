@@ -148,3 +148,16 @@ def test_e2e_scenario_c_concerning_symptoms_safety_escalation(client: TestClient
     actions = [a["action"] for a in audits.json()]
     assert "ESCALATION_CREATED" in actions
     assert "ESCALATION_ACKNOWLEDGE" in actions
+
+    # Routine automation MUST remain paused after clinical escalation
+    wf_id = data["workflow_id"]
+    follow_up = client.post(
+        "/api/v1/integrations/kipps/simulate-inbound",
+        headers=admin_headers,
+        json={"workflow_id": wf_id, "message_text": "Okay thanks, also can we reschedule next week?"},
+    )
+    assert follow_up.status_code == 200, follow_up.text
+    f_res = follow_up.json()["result"]
+    assert f_res["current_state"] == "ESCALATED"
+    assert f_res["automation_paused"] is True
+    assert f_res["agent_reply"] is None

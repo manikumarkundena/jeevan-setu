@@ -1,6 +1,23 @@
-# Kipps.AI Dashboard — Copy-Paste Configuration Pack
+# Kipps.AI Dashboard — Verified Configuration Record & Setup Pack
 
-> **Security Notice:** Never commit real API keys, webhook secrets, or tool callback keys into Git. Replace `<YOUR_...>` placeholders inside the **Kipps.AI Dashboard** and your local `.env` / Render environment variables.
+> **Security Notice:** Never commit real API keys, webhook secrets, or tool callback keys into Git. Replace `<YOUR_...>` / `REPLACE_WITH_LOCAL_KEY` placeholders privately inside the **Kipps.AI Dashboard** and your local `backend/.env` / Render environment variables.
+
+## 0. Verified Live Dashboard State (Workspace: `Personal-1722`)
+
+| Item | Verified Status |
+| :--- | :--- |
+| Agent Name | **`JeevanSetu Care Companion`** (renamed from `WhatsApp Agent 1`, zero duplicates) |
+| Agent ID | `d75fab5a-196d-4d07-ab9e-4735af14d3ec` |
+| Model Config (preserved) | Provider `gemini` · `Gemini 3.7 Flash` · Temp `0.2` · Key label `JeevanSetu` |
+| Active Prompt Version | `Dec 22, 2026, 08:24:28 AM (Active)` (safety-first, Sahyadri Care Institute, EN/HI, opt-out, no diagnosis) |
+| `Automatic Agent Handover on Inactivity` | **OFF** (prevents AI resuming after manual/human handoff) |
+| Registered Functions | **12 / 12 saved & reload-verified** (`9` API Functions + `2` `Tag Contact` + `1` `Assign to Human Agent`, `0` duplicates) |
+| `Send WhatsApp Notification` | Not created (awaiting explicitly authorized test recipient number) |
+| `Developers` (`/developers`) | No Developer API Key generated yet; webhook panel not shown prior to key creation |
+| `WhatsApp Business` (`/integration`) | **Not connected** (`Select WhatsApp Number` empty; `Test WhatsApp Agent` disabled) |
+| **Platform Limitations Discovered** | (1) `Add API Function` header values are **plain text** (no masked secret vault). (2) **No system-variable picker** exists in the modal to bind trusted WhatsApp sender context (`wa_id`) outside LLM-generated arguments — for real patient data/PHI, backend must enforce signed session correlation rather than trusting model-supplied phone numbers alone. |
+
+---
 
 ## 1. Current Active Public HTTPS Base URL
 
