@@ -7,6 +7,12 @@ JeevanSetu integrates with **Kipps.AI** through an abstracted `WhatsAppProvider`
 
 ---
 
+## Copy-Paste Dashboard Configuration
+
+See [KIPPS_DASHBOARD_CONFIG.md](KIPPS_DASHBOARD_CONFIG.md) for the live HTTPS URL, exact copy-paste webhook payload, all 9 Outbound API Function specs, system prompt, and `.env` activation snippet.
+
+---
+
 ## Documented Kipps.AI Integration Architecture
 
 ### 1. Outbound Patient Outreach (JeevanSetu → Kipps.AI)
