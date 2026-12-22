@@ -100,7 +100,7 @@ def test_kipps_live_provider_retries_transient_500_then_succeeds() -> None:
 
     def handler(request: httpx.Request) -> httpx.Response:
         calls["count"] += 1
-        assert request.headers["Authorization"] == "Bearer kipps_test_key"
+        assert request.headers["Authorization"] == "Api-Key kipps_test_key"
         body = json.loads(request.content.decode("utf-8"))
         assert body["phone"] == "+919845010101"
         assert "workflow_id" in body["custom_fields"]

@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     # Kipps.AI Integration
     kipps_integration_mode: Literal["auto", "kipps_live", "local_simulator"] = "auto"
     kipps_api_key: str = ""
+    kipps_auth_scheme: str = "Api-Key"
     kipps_webhook_trigger_url: str = ""
     kipps_webhook_secret: str = "dev-kipps-webhook-secret-change-in-prod"
     kipps_tool_callback_key: str = "dev-kipps-tool-key-change-in-prod"

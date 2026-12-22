@@ -12,10 +12,15 @@
 | Active Prompt Version | `Dec 22, 2026, 08:24:28 AM (Active)` (safety-first, Sahyadri Care Institute, EN/HI, opt-out, no diagnosis) |
 | `Automatic Agent Handover on Inactivity` | **OFF** (prevents AI resuming after manual/human handoff) |
 | Registered Functions | **12 / 12 saved & reload-verified** (`9` API Functions + `2` `Tag Contact` + `1` `Assign to Human Agent`, `0` duplicates) |
+| `X-JeevanSetu-Tool-Key` (on `get_patient_context`) | **Real value configured** (not shown) |
 | `Send WhatsApp Notification` | Not created (awaiting explicitly authorized test recipient number) |
-| `Developers` (`/developers`) | No Developer API Key generated yet; webhook panel not shown prior to key creation |
-| `WhatsApp Business` (`/integration`) | **Not connected** (`Select WhatsApp Number` empty; `Test WhatsApp Agent` disabled) |
-| **Platform Limitations Discovered** | (1) `Add API Function` header values are **plain text** (no masked secret vault). (2) **No system-variable picker** exists in the modal to bind trusted WhatsApp sender context (`wa_id`) outside LLM-generated arguments — for real patient data/PHI, backend must enforce signed session correlation rather than trusting model-supplied phone numbers alone. |
+| `Developers` (`/developers`) | Developer API Key `JeevanSetu` created & **verified `HTTP 200` against `backend.kipps.ai` using `Authorization: Api-Key <KIPPS_API_KEY>`** *(Note: `Bearer` returns `401 token_not_valid` — backend fixed to default to `Api-Key`!)* |
+| Official Kipps API Docs | `https://backend.kipps.ai/api/docs/` (schema: `/api/schema/`) |
+| `WhatsApp Business` (`/integration` & `/profile`) | **CONNECTED & `LIVE`** · Number `+91 ••••• ••615` · Assigned to `JeevanSetu Care Companion` · Verification: `APPROVED` · `Test WhatsApp Agent` button: **`ENABLED`** |
+| `End Conversation After Inactivity` | Currently `10` min *(recommend raising to `1440` min = 24h for post-discharge patients)* |
+| `Template` (`/templates`) & `Campaigns` (`/campaign`) | `0` approved Meta templates · `0` campaigns (no `KIPPS_WEBHOOK_TRIGGER_URL` yet → backend stays honestly in `local_simulator`) |
+| `WhatsApp Inbox` (`/whatsapp-logs`) | Only 1 manual self-thread on `+91 ••••• ••615`; **0** live patient conversations executed yet |
+| **Platform Limitations Discovered** | (1) `Add API Function` header values are **plain text** (no masked secret vault). (2) **No system-variable picker** exists to bind trusted WhatsApp sender context (`wa_id`) outside LLM-generated arguments — for real PHI, backend must enforce signed session correlation. (3) Kipps `/developers` UI & OpenAPI schema expose **no configurable inbound event webhook URL + HMAC signing secret** panel; Kipps invokes JeevanSetu directly via the 9 registered API Functions during WhatsApp chats. |
 
 ---
 
