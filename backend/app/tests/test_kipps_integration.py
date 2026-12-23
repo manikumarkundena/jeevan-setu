@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import uuid
 from datetime import datetime, timezone
 
 import httpx
@@ -433,3 +434,53 @@ def test_kipps_function_blocks_cross_patient_and_mismatched_phone_binding(
         headers=hdr,
     )
     assert r_empty.status_code == 422, r_empty.text
+
+
+def test_appointment_slots_and_booking_use_asia_kolkata_with_utc_storage(
+    client: TestClient, db_session: Session
+) -> None:
+    from datetime import datetime, timezone
+    from app.models.clinical import Appointment
+
+    tool_key = get_settings().kipps_tool_callback_key
+    hdr = {"X-JeevanSetu-Tool-Key": tool_key}
+
+    # 1. Afternoon OPD slot lookup returns 14:00+05:30 labeled IST (not UTC)
+    r_slots = client.post(
+        "/api/v1/integrations/kipps/functions/get_available_appointments",
+        json={"department": "Cardiology", "preferred_time_of_day": "afternoon", "days_ahead": 1},
+        headers=hdr,
+    )
+    assert r_slots.status_code == 200, r_slots.text
+    first_slot = r_slots.json()["output"]["slots"][0]
+    assert first_slot["scheduled_at"].endswith("+05:30"), first_slot
+    assert "T14:00:00+05:30" in first_slot["scheduled_at"], first_slot
+    assert first_slot["display_label"].endswith("IST"), first_slot
+    assert "UTC" not in first_slot["display_label"], first_slot
+
+    # 2. Booking a naive 2 PM timestamp treats it as Asia/Kolkata and stores 08:30 UTC
+    wf = db_session.execute(select(AgentWorkflow).limit(1)).scalar_one()
+    r_book = client.post(
+        "/api/v1/integrations/kipps/functions/request_appointment_booking",
+        json={
+            "workflow_id": str(wf.id),
+            "department": "Cardiology",
+            "clinician_name": "Dr. Meera Krishnan",
+            "location": "Cardiology OPD, Wing B - Room 204",
+            "scheduled_at": "2026-12-25T14:00:00",
+            "notes": "Timezone regression test",
+        },
+        headers=hdr,
+    )
+    assert r_book.status_code == 200, r_book.text
+    out = r_book.json()["output"]
+    assert out["scheduled_at"] == "2026-12-25T14:00:00+05:30", out
+    appt = db_session.get(Appointment, uuid.UUID(out["appointment_id"]))
+    assert appt is not None
+    stored_utc = (
+        appt.scheduled_at.replace(tzinfo=timezone.utc)
+        if appt.scheduled_at.tzinfo is None
+        else appt.scheduled_at.astimezone(timezone.utc)
+    )
+    assert stored_utc == datetime(2026, 12, 25, 8, 30, tzinfo=timezone.utc)
+

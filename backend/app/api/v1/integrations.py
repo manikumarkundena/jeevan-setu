@@ -351,42 +351,18 @@ def kipps_outbound_api_function(
         hospital = db.execute(select(Hospital).order_by(Hospital.created_at.asc()).limit(1)).scalar_one_or_none()
         if not hospital:
             raise NotFoundError("Hospital")
-        from app.agents.tools import AvailableAppointmentsInput
-        from datetime import datetime, timedelta, timezone
+        from app.agents.tools import AvailableAppointmentsInput, build_available_slots
 
         inp = AvailableAppointmentsInput.model_validate(
             {k: v for k, v in body.items() if k in {"department", "preferred_time_of_day", "days_ahead"}}
         )
-        clinician_by_dept = {
-            "Cardiology": ("Dr. Meera Krishnan", "Cardiology OPD, Wing B - Room 204"),
-            "Orthopedics": ("Dr. Arvind Rao", "Ortho & Rehab Wing A - Room 112"),
-            "Internal Medicine": ("Dr. Sunita Deshmukh", "General Medicine OPD - Room 108"),
-            "Pulmonology": ("Dr. Vikram Menon", "Respiratory Care Clinic - Room 305"),
-            "Endocrinology": ("Dr. Kavitha Nair", "Metabolic & Diabetes Clinic - Room 215"),
-            "General Surgery": ("Dr. Rajesh Kulkarni", "Surgical Follow-Up OPD - Room 118"),
-        }
-        clinician, location = clinician_by_dept.get(
-            inp.department, ("Dr. Sunita Deshmukh", f"{inp.department} OPD Clinic")
-        )
-        now = datetime.now(timezone.utc)
-        base_day = (now + timedelta(days=1)).replace(minute=0, second=0, microsecond=0)
-        hours = [10, 14, 11]
-        if inp.preferred_time_of_day == "morning":
-            hours = [9, 10, 11]
-        elif inp.preferred_time_of_day == "afternoon":
-            hours = [14, 15, 16]
-        elif inp.preferred_time_of_day == "evening":
-            hours = [16, 17, 18]
         slots = [
-            {
-                "slot_index": idx,
-                "scheduled_at": (base_day + timedelta(days=idx - 1)).replace(hour=hour).isoformat(),
-                "display_label": (base_day + timedelta(days=idx - 1)).replace(hour=hour).strftime("%a, %d %b at %I:%M %p UTC"),
-                "department": inp.department,
-                "clinician_name": clinician,
-                "location": location,
-            }
-            for idx, hour in enumerate(hours, start=1)
+            s.model_dump()
+            for s in build_available_slots(
+                department=inp.department,
+                preferred_time_of_day=inp.preferred_time_of_day,
+                tz_name=hospital.timezone,
+            )
         ]
         return {
             "tool_name": tool_name,

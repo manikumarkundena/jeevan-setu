@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import time
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import select
@@ -25,6 +26,92 @@ from app.models.hospital import Hospital, User
 from app.models.patient import CarePlan, CareTask, DischargeRecord, Patient
 from app.services.audit import record_audit_log
 from app.services.notifications import create_notification
+
+# ---------------------------------------------------------------------------
+# Hospital Timezone Helpers (Asia/Kolkata default, Windows-safe fallback)
+# ---------------------------------------------------------------------------
+
+IST = timezone(timedelta(hours=5, minutes=30), name="IST")
+
+
+def resolve_hospital_tz(tz_name: str | None) -> tzinfo:
+    name = (tz_name or "Asia/Kolkata").strip() or "Asia/Kolkata"
+    if name in {"Asia/Kolkata", "Asia/Calcutta", "IST"}:
+        try:
+            return ZoneInfo("Asia/Kolkata")
+        except ZoneInfoNotFoundError:
+            return IST
+    try:
+        return ZoneInfo(name)
+    except ZoneInfoNotFoundError:
+        return IST if name.upper().startswith("ASIA/") else timezone.utc
+
+
+def normalize_appointment_dt(dt: datetime, tz_name: str | None) -> tuple[datetime, datetime]:
+    """Return (utc_dt, local_dt) for an appointment timestamp.
+
+    Naive timestamps (e.g. when an LLM omits an offset) are interpreted in the
+    hospital's local timezone (Asia/Kolkata) rather than silently treated as UTC.
+    """
+    hospital_tz = resolve_hospital_tz(tz_name)
+    local_dt = dt.replace(tzinfo=hospital_tz) if dt.tzinfo is None else dt.astimezone(hospital_tz)
+    return local_dt.astimezone(timezone.utc), local_dt
+
+
+def build_available_slots(
+    *,
+    department: str,
+    preferred_time_of_day: str,
+    tz_name: str | None = "Asia/Kolkata",
+    existing_times: set[datetime] | None = None,
+) -> list[AppointmentSlot]:
+    clinician_by_dept = {
+        "Cardiology": ("Dr. Meera Krishnan", "Cardiology OPD, Wing B - Room 204"),
+        "Orthopedics": ("Dr. Arvind Rao", "Ortho & Rehab Wing A - Room 112"),
+        "Internal Medicine": ("Dr. Sunita Deshmukh", "General Medicine OPD - Room 108"),
+        "Pulmonology": ("Dr. Vikram Menon", "Respiratory Care Clinic - Room 305"),
+        "Endocrinology": ("Dr. Kavitha Nair", "Metabolic & Diabetes Clinic - Room 215"),
+        "General Surgery": ("Dr. Rajesh Kulkarni", "Surgical Follow-Up OPD - Room 118"),
+    }
+    clinician, location = clinician_by_dept.get(
+        department, ("Dr. Sunita Deshmukh", f"{department} OPD Clinic")
+    )
+
+    hospital_tz = resolve_hospital_tz(tz_name)
+    now_local = datetime.now(hospital_tz)
+    base_day = (now_local + timedelta(days=1)).replace(minute=0, second=0, microsecond=0)
+    hours = [10, 14, 11]
+    if preferred_time_of_day == "morning":
+        hours = [9, 10, 11]
+    elif preferred_time_of_day == "afternoon":
+        hours = [14, 15, 16]
+    elif preferred_time_of_day == "evening":
+        hours = [16, 17, 18]
+
+    existing_utc: set[datetime] = set()
+    for t in existing_times or set():
+        utc_t, _ = normalize_appointment_dt(t, tz_name)
+        existing_utc.add(utc_t)
+
+    tz_label = "IST" if (tz_name or "Asia/Kolkata") in {"Asia/Kolkata", "Asia/Calcutta", "IST"} else None
+    slots: list[AppointmentSlot] = []
+    for day_offset, (idx, hour) in enumerate(enumerate(hours, start=1)):
+        candidate_local = (base_day + timedelta(days=day_offset)).replace(hour=hour)
+        if candidate_local.astimezone(timezone.utc) in existing_utc:
+            candidate_local = candidate_local + timedelta(minutes=30)
+        abbr = tz_label or candidate_local.tzname() or "IST"
+        slots.append(
+            AppointmentSlot(
+                slot_index=idx,
+                scheduled_at=candidate_local.isoformat(),
+                display_label=f"{candidate_local.strftime('%a, %d %b at %I:%M %p')} {abbr}",
+                department=department,
+                clinician_name=clinician,
+                location=location,
+            )
+        )
+    return slots
+
 
 # ---------------------------------------------------------------------------
 # Typed Input / Output Schemas
@@ -415,29 +502,6 @@ class AgentToolRunner:
         )
 
     def _get_available_appointments(self, inp: AvailableAppointmentsInput) -> AvailableAppointmentsOutput:
-        clinician_by_dept = {
-            "Cardiology": ("Dr. Meera Krishnan", "Cardiology OPD, Wing B - Room 204"),
-            "Orthopedics": ("Dr. Arvind Rao", "Ortho & Rehab Wing A - Room 112"),
-            "Internal Medicine": ("Dr. Sunita Deshmukh", "General Medicine OPD - Room 108"),
-            "Pulmonology": ("Dr. Vikram Menon", "Respiratory Care Clinic - Room 305"),
-            "Endocrinology": ("Dr. Kavitha Nair", "Metabolic & Diabetes Clinic - Room 215"),
-            "General Surgery": ("Dr. Rajesh Kulkarni", "Surgical Follow-Up OPD - Room 118"),
-        }
-        clinician, location = clinician_by_dept.get(
-            inp.department, ("Dr. Sunita Deshmukh", f"{inp.department} OPD Clinic")
-        )
-
-        # Generate deterministic realistic upcoming OPD slots avoiding already-booked timestamps
-        now = datetime.now(timezone.utc)
-        base_day = (now + timedelta(days=1)).replace(minute=0, second=0, microsecond=0)
-        hours = [10, 14, 11]
-        if inp.preferred_time_of_day == "morning":
-            hours = [9, 10, 11]
-        elif inp.preferred_time_of_day == "afternoon":
-            hours = [14, 15, 16]
-        elif inp.preferred_time_of_day == "evening":
-            hours = [16, 17, 18]
-
         existing_times = set(
             self.db.execute(
                 select(Appointment.scheduled_at).where(
@@ -447,24 +511,12 @@ class AgentToolRunner:
                 )
             ).scalars().all()
         )
-
-        slots: list[AppointmentSlot] = []
-        day_offset = 0
-        for idx, hour in enumerate(hours, start=1):
-            candidate = (base_day + timedelta(days=day_offset)).replace(hour=hour)
-            if candidate in existing_times:
-                candidate = candidate + timedelta(minutes=30)
-            slots.append(
-                AppointmentSlot(
-                    slot_index=idx,
-                    scheduled_at=candidate.isoformat(),
-                    display_label=candidate.strftime("%a, %d %b at %I:%M %p UTC"),
-                    department=inp.department,
-                    clinician_name=clinician,
-                    location=location,
-                )
-            )
-            day_offset += 1
+        slots = build_available_slots(
+            department=inp.department,
+            preferred_time_of_day=inp.preferred_time_of_day,
+            tz_name=self.hospital.timezone,
+            existing_times=existing_times,
+        )
         return AvailableAppointmentsOutput(slots=slots)
 
     def _request_appointment_booking(
@@ -482,6 +534,9 @@ class AgentToolRunner:
         # Only allow turning approval OFF if hospital policy itself does not require it
         requires_approval = policy_requires_approval or bool(inp.require_approval_override)
 
+        scheduled_utc, scheduled_local = normalize_appointment_dt(
+            inp.scheduled_at, self.hospital.timezone
+        )
         appt = Appointment(
             hospital_id=self.hospital_id,
             patient_id=patient.id,
@@ -489,7 +544,7 @@ class AgentToolRunner:
             department=inp.department,
             clinician_name=inp.clinician_name,
             location=inp.location,
-            scheduled_at=inp.scheduled_at,
+            scheduled_at=scheduled_utc,
             status="PENDING_APPROVAL" if requires_approval else "CONFIRMED",
             notes=inp.notes or "Requested by JeevanSetu autonomous care-gap workflow.",
         )
@@ -514,7 +569,7 @@ class AgentToolRunner:
             appointment_id=appt.id,
             status=appt.status,
             requires_human_approval=requires_approval,
-            scheduled_at=appt.scheduled_at.isoformat(),
+            scheduled_at=scheduled_local.isoformat(),
         )
 
     def _request_diagnostic_coordination(

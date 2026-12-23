@@ -1,10 +1,13 @@
 /** Formatting and human-readable label utilities. */
 
+export const HOSPITAL_TIMEZONE = "Asia/Kolkata";
+
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
   return d.toLocaleString("en-IN", {
+    timeZone: HOSPITAL_TIMEZONE,
     day: "2-digit",
     month: "short",
     hour: "2-digit",
@@ -17,6 +20,7 @@ export function formatDate(iso: string | null | undefined): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
   return d.toLocaleDateString("en-IN", {
+    timeZone: HOSPITAL_TIMEZONE,
     day: "2-digit",
     month: "short",
     year: "numeric",
