@@ -1,186 +1,168 @@
 <div align="center">
+  <img src="docs/assets/hero-banner.svg" alt="JeevanSetu — beyond reminders, towards resolution. Kipps.AI Hackathon 2026, Track 02." width="100%" />
 
-  <img src="docs/assets/hero-banner.svg" alt="JeevanSetu — Bridging the gaps in post-discharge care. Kipps.AI Hackathon 2026, Track 02 — WhatsApp Resolution + Escalation." width="100%" />
+  <h3>Post-discharge care coordination, right inside WhatsApp.</h3>
+  <p>AI-assisted follow-up. Persistent hospital workflows. Human oversight.</p>
 
-  <br/><br/>
+  <a href="https://jeevansetu-11.vercel.app"><img src="https://img.shields.io/badge/Explore_Live_Product-087F5B?style=for-the-badge&amp;logo=vercel&amp;logoColor=white" alt="Explore live product" /></a>
+  <a href="https://youtu.be/Bg6opz8z_gs"><img src="https://img.shields.io/badge/Watch_Demo_%E2%80%A2_4%3A31-CB3837?style=for-the-badge&amp;logo=youtube&amp;logoColor=white" alt="Watch 4-minute 31-second demo" /></a>
+  <a href="https://jeevansetu-api-doda.onrender.com/api/v1/health/ready"><img src="https://img.shields.io/badge/API_Readiness-0E7490?style=for-the-badge&amp;logo=fastapi&amp;logoColor=white" alt="API readiness" /></a>
 
-  <!-- Prominent Action Badges -->
-  <a href="https://jeevansetu-11.vercel.app">
-    <img src="https://img.shields.io/badge/Live_App-jeevansetu--11.vercel.app-087F5B?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Application on Vercel" />
-  </a>
-  <a href="https://youtu.be/Bg6opz8z_gs">
-    <img src="https://img.shields.io/badge/YouTube_Demo-4m_31s_Walkthrough-DC2626?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch 4m 31s YouTube Demo" />
-  </a>
-  <a href="https://github.com/manikumarkundena/jeevan-setu">
-    <img src="https://img.shields.io/badge/GitHub-manikumarkundena%2Fjeevan--setu-0F172A?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository" />
-  </a>
-  <a href="https://jeevansetu-api-doda.onrender.com/api/v1/health/ready">
-    <img src="https://img.shields.io/badge/Backend_Health-Render_%2B_Neon_PG_16-0EA5A4?style=for-the-badge&logo=fastapi&logoColor=white" alt="Backend Readiness Endpoint" />
-  </a>
+  <p><strong>Build for New Age India · Kipps.AI Season 2 · Track 02 — Support</strong></p>
 
-  <br/>
+  <img src="https://img.shields.io/badge/Kipps.AI-GPT--4.1-0C5142?style=flat-square" alt="Kipps GPT-4.1" /> <img src="https://img.shields.io/badge/Next.js-15-111827?style=flat-square&amp;logo=nextdotjs" alt="Next.js 15" /> <img src="https://img.shields.io/badge/FastAPI-Python-00897B?style=flat-square&amp;logo=fastapi&amp;logoColor=white" alt="FastAPI" /> <img src="https://img.shields.io/badge/Neon-PostgreSQL_16-336791?style=flat-square&amp;logo=postgresql&amp;logoColor=white" alt="Neon PostgreSQL" />
 
-  <!-- Tech & Verification Badges -->
-  <img src="https://img.shields.io/badge/Kipps.AI-GPT_4.1_%E2%80%A2_12_Functions-103F33?style=flat-square" alt="Kipps.AI GPT 4.1" />
-  <img src="https://img.shields.io/badge/Next.js-15.5-111827?style=flat-square&logo=next.js&logoColor=white" alt="Next.js 15" />
-  <img src="https://img.shields.io/badge/FastAPI-0.115_%E2%80%A2_Python_3.12.8-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/PostgreSQL-16_(Neon)-336791?style=flat-square&logo=postgresql&logoColor=white" alt="Neon PostgreSQL 16" />
-  <img src="https://img.shields.io/badge/Tests-24_Backend_%7C_6_Frontend-16A34A?style=flat-square" alt="24 Backend and 6 Frontend Tests" />
-  <img src="https://img.shields.io/badge/Data-100%25_Synthetic_Only-D97706?style=flat-square" alt="Synthetic Demo Data Only" />
-
-  <br/><br/>
-
-  **Quick Docs:**
-  [Architecture](docs/ARCHITECTURE.md) ·
-  [Kipps.AI Dashboard Config](docs/KIPPS_DASHBOARD_CONFIG.md) ·
-  [Live Evidence Log](docs/LIVE_EVIDENCE_2026-12-23.md) ·
-  [Deployment Guide](docs/DEPLOYMENT.md) ·
-  [API Docs (Swagger)](https://jeevansetu-api-doda.onrender.com/docs) ·
-  [Limitations](docs/LIMITATIONS.md)
-
+  <p><a href="#live-whatsapp-proof">Live proof</a> · <a href="#product-experience">Product</a> · <a href="#how-kippsai-powers-jeevansetu">Kipps integration</a> · <a href="#multilingual-roadmap">Languages</a> · <a href="#architecture">Architecture</a> · <a href="#run-locally">Quick start</a></p>
 </div>
-
-<img src="docs/assets/section-divider.svg" alt="" width="100%" />
-
-## Table of Contents
-
-1. [Track & Project Overview](#1-hackathon-track-and-project-overview)
-2. [Problem Statement](#2-problem-statement)
-3. [Our Solution](#3-our-solution)
-4. [Watch the Demo (4m 31s)](#4-watch-the-demo)
-5. [Key Features](#5-key-features)
-6. [How JeevanSetu Uses Kipps.AI](#6-how-jeevansetu-uses-kippsai)
-7. [Verified Live WhatsApp Workflow](#7-verified-live-whatsapp-workflow-dec-23-2026)
-8. [System Architecture](#8-system-architecture)
-9. [Agent Decision-Making & Escalation Workflow](#9-agent-decision-making-and-escalation-workflow)
-10. [Application Screenshots & Evidence](#10-application-screenshots-and-evidence)
-11. [Multilingual Support Matrix](#11-multilingual-support-matrix-honest-status)
-12. [Technology Stack](#12-technology-stack)
-13. [Repository Structure](#13-repository-structure)
-14. [Local Installation & Setup](#14-local-installation-and-setup)
-15. [Environment Variable Configuration](#15-environment-variable-configuration)
-16. [API Endpoint Reference](#16-api-endpoint-reference)
-17. [Kipps.AI Agent Configuration Guide](#17-kippsai-agent-configuration-guide)
-18. [Database & Workflow Persistence](#18-database-and-workflow-persistence)
-19. [Testing & Verified Results](#19-testing-and-verified-results)
-20. [Privacy, Security & Human Oversight](#20-privacy-security-and-human-oversight)
-21. [Current Limitations & Future Scope](#21-current-limitations-and-future-scope)
-22. [Developer Information & Acknowledgements](#22-developer-information-and-acknowledgements)
-
----
-
-## 1. Hackathon Track and Project Overview
-
-| Field | Details |
-| :--- | :--- |
-| **Hackathon** | Build for New Age India 2026 — **Kipps.AI Season 2** |
-| **Selected Track** | **Track 02 — Support** (*WhatsApp Resolution + Escalation*, 3+ automated steps) |
-| **Project Name** | **JeevanSetu** (*Beyond reminders. Towards resolution.*) |
-| **Tagline** | *Bridging the gaps in post-discharge care.* |
-| **Repository** | [github.com/manikumarkundena/jeevan-setu](https://github.com/manikumarkundena/jeevan-setu) (Public, `main`) |
-| **Live Deployment** | Frontend: [jeevansetu-11.vercel.app](https://jeevansetu-11.vercel.app) · Backend: [jeevansetu-api-doda.onrender.com](https://jeevansetu-api-doda.onrender.com/api/v1/health/ready) |
-| **Data Policy** | **100% synthetic patient records** (`is_synthetic=true`). Zero real PHI. |
 
 <table>
   <tr>
-    <td width="150" align="center" valign="middle">
-      <img src="docs/assets/mascot-companion.png" alt="JeevanSetu Care Companion Mascot" width="120" />
+    <td align="center" width="25%"><h2>4 / 4</h2>Live API steps</td>
+    <td align="center" width="25%"><h2>12</h2>Registered agent functions</td>
+    <td align="center" width="25%"><h2>24 + 6</h2>Backend / frontend tests</td>
+    <td align="center" width="25%"><h2>1</h2>Live human handoff</td>
+  </tr>
+</table>
+
+> [!IMPORTANT]
+> JeevanSetu is a **synthetic-data hackathon prototype**, not a medical device or a clinically validated service. The live proof below means a real WhatsApp conversation with synthetic records, not real-patient clinical care.
+
+## The problem and the approach
+
+<table>
+  <tr>
+    <td width="24%" align="center" valign="middle">
+      <img src="docs/assets/mascot-companion.png" alt="JeevanSetu doctor teddy care companion" width="150" />
     </td>
     <td valign="middle">
-      <strong>JeevanSetu</strong> is a post-discharge patient care-gap resolution platform built for Indian hospitals. Instead of sending passive one-way reminders, JeevanSetu pairs a <strong>WhatsApp-native Kipps.AI Care Companion (<code>GPT 4.1</code>)</strong> with a persistent, policy-governed <strong>FastAPI + PostgreSQL 16</strong> workflow engine and a <strong>Next.js 15</strong> hospital operations console.
+      <h3>Discharge is not the end of care.</h3>
+      Patients may miss follow-ups because of work schedules, costs, travel or unclear instructions. A reminder cannot resolve those barriers by itself.
       <br/><br/>
-      Every patient-facing interaction stays simple on WhatsApp, while sensitive actions — appointment reschedules, financial support requests, and urgent red-flag symptoms — are strictly routed through deterministic safety rules and human-in-the-loop review.
+      <strong>JeevanSetu</strong> connects a WhatsApp care companion to a hospital operations console. It retrieves pending care tasks, assists with appointment requests and routes concerns to people when automation should stop.
     </td>
   </tr>
 </table>
 
----
+| Detect | Decide | Act | Escalate |
+| :--- | :--- | :--- | :--- |
+| Retrieve pending care tasks | Identify the patient's coordination needs | Check slots and request a booking | Pause automation and hand off to hospital staff |
 
-## 2. Problem Statement
+**Patients stay on WhatsApp. Hospital teams get persistent records, approval controls and an audit trail.**
 
-After hospital discharge, recovery does not end at the exit door. Patients routinely fall through post-discharge care gaps because of everyday barriers:
+<img src="docs/assets/section-divider.svg" alt="" width="100%" />
 
-- **Missed follow-up appointments** due to morning work shifts, caregiving duties, or travel delays.
-- **Delayed diagnostic tests** caused by unexpected out-of-pocket costs or unclear fasting/prep instructions.
-- **Unrecognized warning symptoms** where patients wait for a chat reply instead of seeking urgent medical care.
-- **Zero hospital visibility** into *why* a prescribed follow-up task stayed incomplete.
 
-Traditional reminder systems stop after sending a notification. They do not investigate barriers, coordinate authorized next steps, pause automation during clinical emergencies, or give hospital staff an auditable resolution trail.
-
----
-
-## 3. Our Solution
-
-JeevanSetu closes the loop between discharge and confirmed follow-through:
-
-1. **Detects** overdue or missed post-discharge follow-ups and diagnostic orders inside the hospital's tenant-scoped database.
-2. **Engages on WhatsApp** via **Kipps.AI** (no app download, no patient portal login, immediate opt-out support).
-3. **Executes Typed Backend Functions** through 9 authenticated HTTPS `POST` endpoints covering context lookup, pending tasks, OPD slot availability, booking requests, diagnostic coordination, support requests, follow-up scheduling, and escalation creation.
-4. **Enforces Human Oversight** — mandatory coordinator approval for appointment reschedules; strictly checks hospital-approved assistance programs only (never invents discounts).
-5. **Protects Clinical Safety** — synchronous red-flag screening dispatches immediate `108` / `112` emergency guidance, refuses to diagnose or prescribe, raises a `CRITICAL` escalation, and pauses routine AI replies.
-6. **Persists an Immutable Audit Trail** across 18 PostgreSQL tables with role-based access control (`hospital_admin`, `care_coordinator`, `clinical_reviewer`).
-
----
-
-## 4. Watch the Demo
+## Watch the demo
 
 <div align="center">
-  <a href="https://youtu.be/Bg6opz8z_gs">
-    <img src="docs/assets/demo-thumbnail.png" alt="Watch JeevanSetu 4m 31s Live Hackathon Demo on YouTube" width="820" />
-  </a>
-  <br/>
-  <strong><a href="https://youtu.be/Bg6opz8z_gs">Watch on YouTube (Unlisted) — https://youtu.be/Bg6opz8z_gs</a></strong> · Verified Duration: <strong>4 minutes 31 seconds</strong>
+  <a href="https://youtu.be/Bg6opz8z_gs"><img src="docs/assets/demo-thumbnail.png" width="780" alt="Play JeevanSetu hackathon walkthrough" /></a>
+  <p><strong><a href="https://youtu.be/Bg6opz8z_gs">Watch the full walkthrough on YouTube</a></strong> · 4 min 31 sec</p>
 </div>
-
-### Video Chapters (Exact Exported Timestamps)
+<details>
+<summary><strong>Video chapters — jump directly to the evidence</strong></summary>
 
 | Timestamp | Chapter | What Is Shown |
 | :---: | :--- | :--- |
-| `0:00 – 0:29` | **Problem & Introduction** | Post-discharge care gaps, why reminders fall short, JeevanSetu overview |
-| `0:29 – 0:54` | **Landing Page & Architecture** | Live Vercel deployment, system architecture, independent capability status |
-| `0:54 – 1:17` | **Kipps.AI Agent Configuration** | `JeevanSetu Care Companion` (`GPT 4.1`, 12 functions, inactivity handover OFF) |
-| `1:17 – 1:59` | **Verified Live 4-Step WhatsApp Flow** | Redacted `17:12 IST` live thread: `get_patient_context` → `get_pending_tasks` → `get_available_appointments` → `request_appointment_booking` |
-| `1:59 – 2:34` | **Render Production Logs** | `401` auth check, `404` pre-phone check, 4× `200 OK` from Kipps cloud (`13.232.97.237`), sanitized JSON keys |
-| `2:34 – 3:18` | **Dashboard, Persistence & Approval** | Neon PG 16 KPIs, `SYN-LIVE-WA-TEST-01` `PENDING_APPROVAL` booking, capability banner, Scenario A approval → `RESOLVED` |
-| `3:18 – 3:59` | **Escalation, Safety & Audit Trail** | Scenario C `108`/`112` guidance, clinician `ACKNOWLEDGED`, live `13:26 IST` native `assign_to_human_agent` callout, audit logs |
-| `3:59 – 4:31` | **Stack, Security & Limitations** | Tech stack, `24` backend + `6` frontend tests, honest disclosures, live links |
+| [0:00 – 0:29](https://youtu.be/Bg6opz8z_gs?t=0) | **Problem & Introduction** | Post-discharge care gaps, why reminders fall short, JeevanSetu overview |
+| [0:29 – 0:54](https://youtu.be/Bg6opz8z_gs?t=29) | **Landing Page & Architecture** | Live Vercel deployment, system architecture, independent capability status |
+| [0:54 – 1:17](https://youtu.be/Bg6opz8z_gs?t=54) | **Kipps.AI Agent Configuration** | `JeevanSetu Care Companion` (`GPT 4.1`, 12 functions, inactivity handover OFF) |
+| [1:17 – 1:59](https://youtu.be/Bg6opz8z_gs?t=77) | **Verified Live 4-Step WhatsApp Flow** | Redacted `17:12 IST` live thread: `get_patient_context` → `get_pending_tasks` → `get_available_appointments` → `request_appointment_booking` |
+| [1:59 – 2:34](https://youtu.be/Bg6opz8z_gs?t=119) | **Render Production Logs** | `401` auth check, `404` pre-phone check, 4× `200 OK` from Kipps cloud, sanitized JSON keys |
+| [2:34 – 3:18](https://youtu.be/Bg6opz8z_gs?t=154) | **Dashboard, Persistence & Approval** | Neon PG 16 KPIs, `SYN-LIVE-WA-TEST-01` `PENDING_APPROVAL` booking, capability banner, Scenario A approval → `RESOLVED` |
+| [3:18 – 3:59](https://youtu.be/Bg6opz8z_gs?t=198) | **Escalation, Safety & Audit Trail** | Scenario C `108`/`112` guidance, clinician `ACKNOWLEDGED`, live `13:26 IST` native `assign_to_human_agent` callout, audit logs |
+| [3:59 – 4:31](https://youtu.be/Bg6opz8z_gs?t=239) | **Stack, Security & Limitations** | Tech stack, `24` backend + `6` frontend tests, honest disclosures, live links |
 
-> *Note:* The MP4 binary is hosted on YouTube and intentionally excluded from Git to keep the repository lightweight.
+</details>
 
----
 
-## 5. Key Features
+## Live WhatsApp proof
 
-- **Persistent 8-State Workflow Engine:** Deterministic transitions from `DETECTED` to `RESOLVED` (with `ESCALATED`, `FAILED`, and `CANCELLED` exception branches) backed by PostgreSQL.
-- **Kipps.AI Tool-Calling Integration:** 9 external HTTPS `POST` API functions secured by constant-time `X-JeevanSetu-Tool-Key` verification and strict workflow-`patient_id`/`care_task_id`/`phone` binding (`403` on mismatch).
-- **Zero-Delay Clinical Safety Guardrail:** Deterministic red-flag symptom detection triggers `108` / `112` emergency guidance without waiting for an LLM, refuses to diagnose or prescribe, and hard-pauses routine AI replies while `ESCALATED`.
-- **Policy-Governed Human Approvals:** Coordinators approve/reject reschedules and financial aid requests; clinicians acknowledge urgent escalations without falsely marking them clinically resolved.
-- **Honest Capability Reporting:** `/api/v1/health/ready` reports `inbound_api_functions`, `inbound_webhooks`, and `outbound_campaigns` independently so simulator features are never misrepresented as live WhatsApp delivery.
-- **`Asia/Kolkata` Timezone Consistency:** Confirmed and fixed a UTC-vs-IST mismatch in commit `6114a36` so OPD slots, naive LLM booking timestamps, UTC database storage, and dashboard formatting align consistently in `IST`.
+On **23 December 2026, 17:12 IST**, a consenting test handset completed four consecutive API calls through Kipps.AI's WhatsApp agent into the hosted FastAPI backend and Neon PostgreSQL database.
 
----
+| Step | Agent action | Recorded outcome |
+| :---: | :--- | :--- |
+| **01** | `get_patient_context` | Synthetic patient context retrieved · HTTP 200 |
+| **02** | `get_pending_tasks` | Missed cardiology follow-up identified · HTTP 200 |
+| **03** | `get_available_appointments` | Afternoon slots retrieved · HTTP 200 |
+| **04** | `request_appointment_booking` | One `PENDING_APPROVAL` record, no duplicates · HTTP 200 |
 
-## 6. How JeevanSetu Uses Kipps.AI
+<table>
+  <tr><th width="50%">WhatsApp agent execution</th><th width="50%">Backend request logs</th></tr>
+  <tr>
+    <td valign="top"><img src="docs/assets/kipps-whatsapp-4steps-redacted.png" alt="Four successful redacted WhatsApp tool calls" width="100%" /></td>
+    <td valign="top"><img src="docs/assets/render-http-access-logs.png" alt="Four successful HTTP 200 requests in backend logs" width="100%" /></td>
+  </tr>
+  <tr><td align="center">Four live tool invocations</td><td align="center">Independent server-side evidence</td></tr>
+  <tr><th colspan="2">Persisted appointment request</th></tr>
+  <tr><td colspan="2" align="center"><img src="docs/assets/patient-pending-approval-redacted.png" width="85%" alt="Synthetic appointment pending coordinator approval in the hospital dashboard" /></td></tr>
+</table>
 
-### Why Kipps.AI Was Selected
-Building reliable Meta WhatsApp Business webhook handling, conversation session state, LLM tool orchestration, contact tagging, and human-agent inbox routing from scratch would consume the entire hackathon window. **Kipps.AI** let us connect a real `LIVE` / `APPROVED` WhatsApp Business number (Coexistence mode) directly to our governed FastAPI backend while keeping all clinical rules, tenant isolation, approval gates, and audit logging inside our own PostgreSQL database.
+**A separate live test at 13:26 IST verified Kipps native human handoff**, switching the conversation to manual mode.
 
-### End-to-End Execution Flow
-1. **Patient Communication:** A consenting external test user sends a normal WhatsApp message to the connected Kipps.AI WhatsApp Business agent (**`JeevanSetu Care Companion`**, ID `d75fab5a-196d-4d07-ab9e-4735af14d3ec`, workspace `Personal-1722`).
-2. **LLM Configuration:** Kipps runs **OpenAI `GPT 4.1`** (`gpt-4.1`, Temperature `0.2`) using **Kipps built-in credits** (`llm_api_key: null`). *(During testing, attaching a custom Gemini API key failed inside Kipps in ~1.6s; switching to Kipps' built-in `GPT 4.1` resolved inference cleanly.)*
-3. **Authenticated Tool Calls:** Based on the conversation and prompt rules, `GPT 4.1` invokes our external HTTPS `POST` endpoints on Render with `Content-Type: application/json` and `X-JeevanSetu-Tool-Key`.
-4. **Structured Tool Responses:** FastAPI validates every request with Pydantic v2, enforces strict cross-patient/task/phone binding (`403` on mismatch), executes the action inside `AgentToolRunner`, writes to Neon PostgreSQL 16, and returns structured JSON (`execution_source: "kipps_api_function"`, `is_simulated: false`) back to `GPT 4.1`.
-5. **Hospital Persistence & Review:** Appointments, workflow states, tool invocation records, and audit events persist in PostgreSQL and immediately surface in the Next.js hospital console (`jeevansetu-11.vercel.app`).
-6. **Native Human Handoff:** When a patient asks for staff or triggers an urgent scenario, Kipps invokes native **`assign_to_human_agent`** (Round Robin), switching the thread to **`MANUAL`** mode and pausing automated AI replies. `Automatic Agent Handover on Inactivity` is set to **`OFF`** so escalated cases never silently bounce back to AI.
+[Full sanitized execution log](docs/LIVE_EVIDENCE_2026-12-23.md) · [Recorded demo chapters](#watch-the-demo)
 
-### All 12 Configured Functions (9 External API + 3 Native Kipps Actions)
+> [!NOTE]
+> The live WhatsApp booking request persisted successfully. Final coordinator approval, urgent escalation and outbound confirmations were demonstrated through synthetic scenarios; proactive WhatsApp campaigns remain simulated. The historical live booking has an approval UI gap, documented in [limitations](#safety-security-and-limitations).
+
+<img src="docs/assets/section-divider.svg" alt="" width="100%" />
+
+
+## Product experience
+
+<div align="center">
+  <a href="https://jeevansetu-11.vercel.app"><img src="docs/assets/landing-hero.png" alt="JeevanSetu landing page with doctor teddy companion" width="100%" /></a>
+  <sub>Patient-friendly product experience · <a href="https://jeevansetu-11.vercel.app">Explore the live application</a></sub>
+</div>
+
+### Hospital operations console
+
+<div align="center">
+  <img src="docs/assets/dashboard-kpis.png" alt="Hospital operations dashboard with care-gap KPIs and escalations" width="100%" />
+</div>
+
+<table>
+  <tr><th width="50%">Agent observability</th><th width="50%">Human approval workflow</th></tr>
+  <tr>
+    <td><img src="docs/assets/agent-tool-invocations.png" alt="Agent tool invocation history" width="100%" /></td>
+    <td><img src="docs/assets/escalation-approved-resolved.png" alt="Synthetic coordinator-approved workflow" width="100%" /></td>
+  </tr>
+  <tr><td>Typed actions, execution status and audit history</td><td>Coordinator review of appointment requests (simulation)</td></tr>
+</table>
+<details>
+<summary><strong>Additional evidence — configuration, structured logs and safety scenario</strong></summary>
+
+| Agent configuration | Structured backend logs |
+| :---: | :---: |
+| ![Kipps GPT-4.1 configuration](docs/assets/kipps-agent-gpt41.png) | ![Sanitized Render logs](docs/assets/render-structured-logs.png) |
+
+| Safety scenario (simulated) | Clinician acknowledgement (simulated) |
+| :---: | :---: |
+| ![Synthetic red-flag scenario](docs/assets/scenario-c-red-flag-108.png) | ![Acknowledged escalation](docs/assets/escalation-acknowledged.png) |
+
+</details>
+
+
+
+## How Kipps.AI powers JeevanSetu
+
+Kipps.AI is the WhatsApp conversation and tool orchestration layer — not just a message gateway. The agent runs **GPT-4.1** with 9 authenticated HTTPS API callbacks and 3 native actions. FastAPI owns the business rules, persistence and approval policy; the Next.js console exposes actions to hospital staff.
+
+| Layer | Responsibility |
+| :--- | :--- |
+| **Kipps WhatsApp agent** | Conversations, tool selection, native contact tagging and human handoff |
+| **FastAPI** | Typed inputs, authentication, workflow transitions and approval gates |
+| **Neon PostgreSQL** | Patient/task records, appointments, tool invocations and audit history |
+| **Next.js console** | Care-gap monitoring, coordinator review and clinician acknowledgement |
+
+<details>
+<summary><strong>All 12 configured functions and individual verification status</strong></summary>
 
 | # | Function Name | Type | Purpose | Verification Status |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | `get_patient_context` | External API (`POST`) | Fetch synthetic patient profile, discharge summary, `preferred_language`, and physician red flags | **Verified Live** (`200 OK`, `17ms`, Dec 23 `17:12 IST`) |
-| 2 | `get_pending_tasks` | External API (`POST`) | Retrieve open/missed follow-up and diagnostic care tasks | **Verified Live** (`200 OK`, `15ms`, Dec 23 `17:12 IST`) |
-| 3 | `get_available_appointments` | External API (`POST`) | Query upcoming OPD slots (non-PHI; also works without `phone`) | **Verified Live** (`200 OK`, `10ms`, Dec 23 `17:12 IST`) |
-| 4 | `request_appointment_booking` | External API (`POST`) | Create a `PENDING_APPROVAL` appointment request (never skips policy approval) | **Verified Live** (`200 OK`, `22ms`, Dec 23 `17:12 IST`) |
+| 1 | `get_patient_context` | External API (`POST`) | Fetch synthetic patient profile, discharge summary, `preferred_language`, and physician red flags | **Verified Live** |
+| 2 | `get_pending_tasks` | External API (`POST`) | Retrieve open/missed follow-up and diagnostic care tasks | **Verified Live** |
+| 3 | `get_available_appointments` | External API (`POST`) | Query upcoming OPD slots (non-PHI; also works without `phone`) | **Verified Live** |
+| 4 | `request_appointment_booking` | External API (`POST`) | Create a `PENDING_APPROVAL` appointment request (never skips policy approval) | **Verified Live** |
 | 5 | `get_care_plan` | External API (`POST`) | Fetch active post-discharge care plan milestones | Configured + Direct/Unit Tested *(not invoked in live WA chat)* |
 | 6 | `request_diagnostic_coordination` | External API (`POST`) | Flag diagnostic order for coordinator scheduling/financial review | Configured + Direct/Unit Tested *(not invoked in live WA chat)* |
 | 7 | `create_support_request` | External API (`POST`) | Log financial/transport/instruction barrier against approved programs only | Configured + Direct/Unit Tested *(not invoked in live WA chat)* |
@@ -188,33 +170,39 @@ Building reliable Meta WhatsApp Business webhook handling, conversation session 
 | 9 | `create_escalation` | External API (`POST`) | Create a `PENDING` coordinator/clinician escalation row in `/escalations` | Configured + Direct/Unit Tested *(not invoked in live WA chat)* |
 | 10 | `tag_clinical_escalation` | Native Kipps (`Tag Contact`) | Apply contact tag `clinical_escalation_pending` | Configured in Dashboard *(not live-triggered yet)* |
 | 11 | `tag_financial_barrier` | Native Kipps (`Tag Contact`) | Apply contact tag `financial_assistance_requested` | Configured in Dashboard *(not live-triggered yet)* |
-| 12 | `assign_to_human_agent` | Native Kipps (Handoff) | Assign conversation to human reviewer and switch thread to `MANUAL` mode | **Verified Live** (`Success`, Dec 23 `13:26 IST`) |
+| 12 | `assign_to_human_agent` | Native Kipps (Handoff) | Assign conversation to human reviewer and switch thread to `MANUAL` mode | **Verified Live** |
 
-> Architectural configuration export (sanitized, zero secrets — **not** an official native Kipps export button): [`docs/kipps_workflow_export_sanitized.json`](docs/kipps_workflow_export_sanitized.json)
+</details>
 
----
 
-## 7. Verified Live WhatsApp Workflow (Dec 23, 2026)
+[Dashboard setup guide](docs/KIPPS_DASHBOARD_CONFIG.md) · [Integration specification](docs/KIPPS_INTEGRATION.md) · [Sanitized configuration export](docs/kipps_workflow_export_sanitized.json) (architectural export, not a native Kipps workflow export).
 
-On **December 23, 2026 at 17:12 IST (`11:42 UTC`)**, a real WhatsApp conversation from a consenting external test handset (`+91••••••27`) linked to synthetic patient **`SYN-LIVE-WA-TEST-01`** (`id=679d5307-dc44-464f-9a2e-fcdc929dc50c`) executed **four consecutive authenticated API functions** against Render + Neon PostgreSQL 16:
+## Multilingual roadmap
 
-| Step | UTC Timestamp (Render) | Source IP | Tool Called | HTTP | DB Latency | Persisted Outcome |
-| :---: | :--- | :--- | :--- | :---: | :---: | :--- |
-| 0a | `11:22:27.687Z` | `157.50.132.78` | `get_available_appointments` | `401` | — | Unauthorized probe rejected (auth verified) |
-| 0b | `11:40:29.429Z` | `13.232.97.237` (Kipps) | `get_patient_context` | `404` | — | Rejected prior to registered `+91` phone |
-| **1** | `11:41:56.825Z` | `13.232.97.237` (Kipps) | `get_patient_context` | **`200`** | **`17ms`** | Loaded `SYN-LIVE-WA-TEST-01` synthetic record |
-| **2** | `11:41:58.138Z` | `13.232.97.237` (Kipps) | `get_pending_tasks` | **`200`** | **`15ms`** | Found missed Day-7 Cardiology follow-up |
-| **3** | `11:42:00.717Z` | `13.232.97.237` (Kipps) | `get_available_appointments` | **`200`** | **`10ms`** | Returned afternoon slot (Dr. Meera Krishnan) |
-| **4** | `11:42:02.690Z` | `13.232.97.237` (Kipps) | `request_appointment_booking` | **`200`** | **`22ms`** | Created **1** `PENDING_APPROVAL` row (`0` duplicates) |
+<div align="center">
+  <h3>English · हिंदी · తెలుగు · ಕನ್ನಡ</h3>
+  <p>Hinglish · தமிழ் · বাংলা · मराठी</p>
+</div>
 
-- **Persisted Appointment Row:** `id=86209d06-6361-46c5-983e-08b09bc9bcd7` · `Cardiology` · `Dr. Meera Krishnan` · `Cardiology OPD, Wing B - Room 204` · `status=PENDING_APPROVAL` · **0 duplicate rows**.
-- **Persisted Audit Log:** `2026-12-23T11:42:02.667010Z | AGENT | APPOINTMENT_BOOKING_REQUESTED | Appointment | SUCCESS`.
-- **Native Human Handoff (Earlier Test, `13:26 IST`):** `assign_to_human_agent` succeeded and switched the thread to **`MANUAL`** mode, pausing AI replies.
-- **Full sanitized log record:** [`docs/LIVE_EVIDENCE_2026-12-23.md`](docs/LIVE_EVIDENCE_2026-12-23.md).
+The submitted backend has English and partial Hindi/Hinglish support. The original submission snapshot is preserved at [c9eff06](https://github.com/manikumarkundena/jeevan-setu/tree/c9eff06d75c269ddd2887c0eb4f1de053ff3ade2). A separate [multilingual development branch](https://github.com/manikumarkundena/jeevan-setu/tree/feature/multilingual-whatsapp) adds language/script metadata, opt-out handling across eight language variants, localized routine outreach and expanded routine barrier classification.
 
----
+| Capability | Submission backend (`main`) | Multilingual development branch |
+| :--- | :--- | :--- |
+| Patient language preference | English / Hindi field | Normalized language codes and detected script metadata |
+| Opt-out | English + partial Hindi | Eight language variants |
+| Routine outreach | Baseline templates | English, Hindi, Telugu, Kannada (fallbacks for others) |
+| Routine barrier classification | English / Hinglish | Adds core Hindi and Telugu patterns; human review fallback |
+| Live WhatsApp testing | English verified | Regional live tests pending |
+| Backend deployment | Deployed submission baseline | Not merged or deployed |
 
-## 8. System Architecture
+The updated Kipps agent prompt is reported saved with eight language variants. The development branch reports 30 backend and 6 frontend tests passing; this does not establish regional clinical safety or live language verification. Deterministic clinical keyword screening is limited to English and Romanized Hinglish and is **not clinically validated**.
+
+[Multilingual branch documentation and prompt evidence](https://github.com/manikumarkundena/jeevan-setu/blob/feature/multilingual-whatsapp/README.md) · [Feature commit](https://github.com/manikumarkundena/jeevan-setu/commit/d18a14a58bcb37a2ad3bf04fab5542331ede0365)
+
+<img src="docs/assets/section-divider.svg" alt="" width="100%" />
+
+
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -232,7 +220,8 @@ flowchart LR
     class SIM sim
 ```
 
-### Live Verified 4-Step Sequence Diagram
+<details>
+<summary><strong>Sequence diagram — real WhatsApp callback chain and simulated approval</strong></summary>
 
 ```mermaid
 sequenceDiagram
@@ -261,7 +250,7 @@ sequenceDiagram
 
     Kipps->>API: POST /functions/request_appointment_booking
     API->>DB: Insert 1 PENDING_APPROVAL row + AuditLog (22ms)
-    DB-->>API: Appointment 86209d06-... (0 duplicates)
+    DB-->>API: One pending appointment (0 duplicates)
     API-->>Kipps: 200 OK (requires_human_approval: true)
     Kipps-->>Patient: Confirms slot requested — pending coordinator approval
 
@@ -271,23 +260,24 @@ sequenceDiagram
     API-->>Staff: 200 OK (outbound confirmation simulated)
 ```
 
----
+</details>
 
-## 9. Agent Decision-Making and Escalation Workflow
+<details>
+<summary><strong>Workflow decision and audit diagrams (backend design; safety and approval scenarios simulated)</strong></summary>
 
 ```mermaid
 flowchart TD
     IN["Incoming Patient Message"] --> OPT{"Opt-out keyword?<br/>(STOP / UNSUBSCRIBE / बंद / रोकें)"}
     OPT -->|"Yes"| REVOKE["Revoke WhatsApp consent<br/>Stop routine outreach + AuditLog"]
     OPT -->|"No"| RED{"Deterministic red-flag filter<br/>(chest pain, breathlessness, bleeding...)"}
-    RED -->|"Match (Zero LLM Delay)"| EMERG["Send immediate 108 / 112 guidance<br/>Refuse diagnosis & prescription"]
+    RED -->|"Keyword match"| EMERG["Emergency guidance (simulated scenario)<br/>Refuse diagnosis & prescription"]
     EMERG --> CRIT["create_escalation (CRITICAL)<br/>Workflow = ESCALATED<br/>Routine AI hard-paused"]
-    CRIT --> HAND["Clinician reviews & clicks Acknowledge<br/>(Remains ACKNOWLEDGED, not falsely resolved)"]
-    RED -->|"Safe"| BAR{"Classify patient barrier"}
+    CRIT --> HAND["Clinician reviews & clicks Acknowledge<br/>(Remains ACKNOWLEDGED)"]
+    RED -->|"No keyword match"| BAR{"Classify patient barrier"}
     BAR -->|"Missed / Timing"| APPT["get_available_appointments<br/>→ request_appointment_booking<br/>(PENDING_APPROVAL)"]
     BAR -->|"Financial / Cost"| SUP["Check hospital-approved aid only<br/>→ create_support_request<br/>+ 24h follow-up"]
     BAR -->|"Human Requested"| HUM["Native assign_to_human_agent<br/>Thread switched to MANUAL"]
-    APPT --> GATE{"Coordinator approves<br/>in /escalations?"}
+    APPT --> GATE{"Coordinator approves<br/>(simulated scenario)?"}
     GATE -->|"Approve"| RES["CONFIRMED → ACTION_EXECUTED<br/>→ VERIFICATION_PENDING → RESOLVED"]
     GATE -->|"Reject"| REJ["Remains unbooked + staff follow-up"]
 
@@ -307,76 +297,14 @@ flowchart LR
     T --> ENT["Domain Tables<br/>Appointment • CareTask<br/>SupportRequest • Escalation"]
     T --> WF["AgentWorkflow<br/>+ WorkflowExecution Timeline"]
     T --> INV["ToolInvocation<br/>(Latency, Status, Sanitized I/O)"]
-    T --> AUD["Immutable AuditLog<br/>(Actor, Action, Entity, Timestamp)"]
+    T --> AUD["AuditLog<br/>(Actor, Action, Entity, Timestamp)"]
     IDEM & ENT & WF & INV & AUD --> PG[("Neon PostgreSQL 16<br/>Tenant-Scoped by hospital_id")]
 ```
 
----
+</details>
 
-## 10. Application Screenshots and Evidence
 
-All screenshots below are genuine captures from our deployed Vercel, Kipps.AI, and Render environments. Personal phone numbers and sidebar previews are **redacted**.
-
-### Public Experience & Hospital Console
-
-| Deployed Landing Page (`jeevansetu-11.vercel.app`) | Hospital Operations Dashboard (Neon PG 16) |
-| :---: | :---: |
-| ![JeevanSetu Landing Hero](docs/assets/landing-hero.png) | ![Hospital Operations Dashboard](docs/assets/dashboard-kpis.png) |
-| *Approved light-first healthcare UI with solid doctor teddy companion.* | *Real-time KPIs, care-gap queue, and escalation summary from PostgreSQL.* |
-
-### Live Kipps.AI × WhatsApp Evidence *(Redacted)*
-
-| Kipps.AI Agent (`GPT 4.1`, 12 Functions) | Live 4-Step WhatsApp Execution (`17:12 IST`) |
-| :---: | :---: |
-| ![Kipps.AI GPT 4.1 Agent Config](docs/assets/kipps-agent-gpt41.png) | ![Redacted Live WhatsApp 4-Step Thread](docs/assets/kipps-whatsapp-4steps-redacted.png) |
-| *`JeevanSetu Care Companion` running OpenAI `GPT 4.1` via built-in credits.* | *4/4 `Success` badges: context → tasks → slots → booking (`PENDING_APPROVAL`).* |
-
-### Render Production Logs *(Zero Secrets / Zero Phone Digits)*
-
-| Render HTTP Access Logs (`13.232.97.237`) | Render Structured JSON Invocation Logs |
-| :---: | :---: |
-| ![Render HTTP Access Logs](docs/assets/render-http-access-logs.png) | ![Render Structured Logs](docs/assets/render-structured-logs.png) |
-| *`401` auth check, `404` pre-phone lookup, and 4× consecutive `200 OK`.* | *Logs capture `body_keys` & `header_names` only — zero secret values.* |
-
-### Persistence, Approval, Safety Escalation & Handoff
-
-| Live Test Patient (`SYN-LIVE-WA-TEST-01`, Redacted) | Agent Tool Invocations (`Authz Verified`) |
-| :---: | :---: |
-| ![Persisted Pending Approval Appointment](docs/assets/patient-pending-approval-redacted.png) | ![Agent Tool Invocation History](docs/assets/agent-tool-invocations.png) |
-| *Single `PENDING_APPROVAL` Cardiology booking persisted from live WhatsApp.* | *Typed inputs/outputs with tenant authz checks & per-tool latency.* |
-
-| Clinical Safety Scenario C (`108 / 112` Alert) | Clinician Acknowledged (`Not Falsely Resolved`) |
-| :---: | :---: |
-| ![Scenario C Red-Flag Guidance](docs/assets/scenario-c-red-flag-108.png) | ![Escalation Acknowledged](docs/assets/escalation-acknowledged.png) |
-| *Simulated red-flag check dispatches immediate `108`/`112` guidance.* | *Urgent escalation stays `ACKNOWLEDGED` until clinician callback.* |
-
-<div align="center">
-  <img src="docs/assets/escalation-approved-resolved.png" alt="Scenario A Approved and Resolved by Coordinator" width="76%" />
-  <br/>
-  <em>Coordinator approval in <code>/escalations</code> (Scenario A, synthetic) — confirms appointment and resolves workflow (outbound confirmation simulated).</em>
-</div>
-
----
-
-## 11. Multilingual Support Matrix (Honest Status)
-
-| Capability | English | Hindi / Hinglish | Telugu / Kannada / Other Indian Languages | Auto Language Detection |
-| :--- | :---: | :---: | :---: | :---: |
-| **Implemented in backend code** | Yes | Partial (Romanized Hinglish + 2 Devanagari opt-out words) | **No** | **No** |
-| **Kipps agent system prompt** | Yes | Yes (*"plain English or Hindi"*) | Not explicitly instructed | Not explicitly instructed |
-| **Model-supported (`GPT 4.1`)** | Yes | Yes | Yes *(untested base LLM capability)* | Yes *(native LLM behavior, unconfigured)* |
-| **Live-tested on WhatsApp (Dec 23)** | **Yes** | **No** | **No** | **No** |
-
-**Exact codebase details:**
-- `Patient.preferred_language` is persisted in PostgreSQL (`backend/app/models/patient.py`), returned by `get_patient_context`, and seeded as `"en"` or `"hi"` only.
-- `OPT_OUT_KEYWORDS` (`backend/app/agents/engine.py`) includes English phrases plus **two Devanagari Hindi keywords** (`"बंद"`, `"रोकें"`).
-- `classifier.py` and `safety.py` use deterministic regex rules for **English and Romanized Hinglish** (`paise`, `kharcha`, `samay`, `seene mein dard`, `saans phool`, `khoon bah`, `behosh`, `tez bukhar`).
-- Emergency guidance templates in `safety.py` exist for `"en"` and `"hi"` (Romanized Hindi) only.
-- **Only English** has been verified through live end-to-end WhatsApp testing. Regional-language clinical triage QA and Devanagari/Telugu/Kannada scripts remain future work.
-
----
-
-## 12. Technology Stack
+## Technology stack
 
 | Layer | Technologies | Hosting |
 | :--- | :--- | :--- |
@@ -386,51 +314,7 @@ All screenshots below are genuine captures from our deployed Vercel, Kipps.AI, a
 | **Agent / WhatsApp** | **Kipps.AI** WhatsApp Business Agent — OpenAI **`GPT 4.1`** (built-in credits), 9 external API functions, 2 Tag Contact, 1 Human Handoff | **Kipps.AI Cloud** |
 | **Testing & QA** | `pytest 8.3.5` + `pytest-asyncio` (24 tests), `vitest 3.1.3` + React Testing Library (6 tests), `tsc --noEmit` | Local & CI |
 
----
-
-## 13. Repository Structure
-
-```text
-JeevanSetu/
-├── backend/
-│   ├── alembic/                 # PostgreSQL / SQLite database migrations
-│   ├── app/
-│   │   ├── agents/              # engine.py, tools.py (timezone + 9 external tools), safety.py, classifier.py
-│   │   ├── api/v1/              # auth, patients, care_gaps, workflows, escalations, analytics, settings, integrations, health
-│   │   ├── core/                # Settings, capability decoupling, logging, exceptions
-│   │   ├── database/            # Session management & idempotent synthetic seed data
-│   │   ├── integrations/        # Kipps.AI provider client & base interface
-│   │   ├── models/              # 18 SQLAlchemy 2.0 ORM models
-│   │   ├── schemas/             # Pydantic v2 request/response schemas
-│   │   ├── security/            # JWT, bcrypt, RBAC, HMAC webhook verification
-│   │   └── tests/               # 24 pytest tests (auth, Kipps, E2E scenarios, engine)
-│   ├── .python-version          # Pinned Python 3.12.8 for Render prebuilt wheels
-│   └── requirements.txt
-├── frontend/
-│   ├── public/images/           # Approved mascot & brand media
-│   └── src/
-│       ├── app/                 # Next.js 15 App Router (landing, /login, portal routes)
-│       ├── components/          # UI primitives, JeevanSetu logo, motion & landing components
-│       ├── lib/                 # api.ts, auth.tsx, format.ts (Asia/Kolkata), types.ts
-│       └── __tests__/           # 6 Vitest component/flow tests
-├── docs/
-│   ├── assets/                  # Custom SVG hero banner, divider, YouTube thumbnail, 11 sanitized screenshots
-│   ├── ARCHITECTURE.md          # Detailed system design
-│   ├── DEPLOYMENT.md            # Production deployment checklist
-│   ├── KIPPS_DASHBOARD_CONFIG.md# Exact 9-API-function setup guide
-│   ├── KIPPS_INTEGRATION.md     # Outbound/inbound webhook specs
-│   ├── LIVE_EVIDENCE_2026-12-23.md # Verbatim sanitized live execution proof
-│   ├── LIMITATIONS.md           # Prototype & clinical disclosures
-│   └── kipps_workflow_export_sanitized.json # Architectural config export (non-native)
-├── .env.example                 # Sanitized environment variable template
-├── docker-compose.yml           # Local PostgreSQL 16 + backend + frontend stack
-├── render.yaml                  # Render Blueprint (Python 3.12.8)
-└── setup_live_whatsapp_test.ps1 # Interactive secret-safe synthetic test setup script
-```
-
----
-
-## 14. Local Installation and Setup
+## Run locally
 
 ### Prerequisites
 - **Python `3.12.x`** (`3.12.8` pinned in `backend/.python-version`)
@@ -472,9 +356,63 @@ cp .env.example .env
 docker compose up --build
 ```
 
----
+## Engineering documentation
 
-## 15. Environment Variable Configuration
+| Documentation | Purpose |
+| :--- | :--- |
+| [Architecture](docs/ARCHITECTURE.md) | System design and workflow state machine |
+| [Kipps Dashboard Configuration](docs/KIPPS_DASHBOARD_CONFIG.md) | Exact tool registration and agent setup |
+| [Kipps Integration](docs/KIPPS_INTEGRATION.md) | API and webhook specifications |
+| [Live Evidence](docs/LIVE_EVIDENCE_2026-12-23.md) | Sanitized live verification log |
+| [Deployment](docs/DEPLOYMENT.md) | Vercel, Render and PostgreSQL setup |
+| [Limitations](docs/LIMITATIONS.md) | Prototype boundaries and future work |
+| [OpenAPI / Swagger](https://jeevansetu-api-doda.onrender.com/docs) | Interactive backend reference |
+
+<details>
+<summary><strong>Repository structure</strong></summary>
+
+```text
+JeevanSetu/
+├── backend/
+│   ├── alembic/                 # PostgreSQL / SQLite database migrations
+│   ├── app/
+│   │   ├── agents/              # engine.py, tools.py (timezone + 9 external tools), safety.py, classifier.py
+│   │   ├── api/v1/              # auth, patients, care_gaps, workflows, escalations, analytics, settings, integrations, health
+│   │   ├── core/                # Settings, capability decoupling, logging, exceptions
+│   │   ├── database/            # Session management & idempotent synthetic seed data
+│   │   ├── integrations/        # Kipps.AI provider client & base interface
+│   │   ├── models/              # 18 SQLAlchemy 2.0 ORM models
+│   │   ├── schemas/             # Pydantic v2 request/response schemas
+│   │   ├── security/            # JWT, bcrypt, RBAC, HMAC webhook verification
+│   │   └── tests/               # 24 pytest tests (auth, Kipps, E2E scenarios, engine)
+│   ├── .python-version          # Pinned Python 3.12.8 for Render prebuilt wheels
+│   └── requirements.txt
+├── frontend/
+│   ├── public/images/           # Approved mascot & brand media
+│   └── src/
+│       ├── app/                 # Next.js 15 App Router (landing, /login, portal routes)
+│       ├── components/          # UI primitives, JeevanSetu logo, motion & landing components
+│       ├── lib/                 # api.ts, auth.tsx, format.ts (Asia/Kolkata), types.ts
+│       └── __tests__/           # 6 Vitest component/flow tests
+├── docs/
+│   ├── assets/                  # Custom SVG hero banner, divider, YouTube thumbnail, 11 sanitized screenshots
+│   ├── ARCHITECTURE.md          # Detailed system design
+│   ├── DEPLOYMENT.md            # Production deployment checklist
+│   ├── KIPPS_DASHBOARD_CONFIG.md# Exact 9-API-function setup guide
+│   ├── KIPPS_INTEGRATION.md     # Outbound/inbound webhook specs
+│   ├── LIVE_EVIDENCE_2026-12-23.md # Verbatim sanitized live execution proof
+│   ├── LIMITATIONS.md           # Prototype & clinical disclosures
+│   └── kipps_workflow_export_sanitized.json # Architectural config export (non-native)
+├── .env.example                 # Sanitized environment variable template
+├── docker-compose.yml           # Local PostgreSQL 16 + backend + frontend stack
+├── render.yaml                  # Render Blueprint (Python 3.12.8)
+└── setup_live_whatsapp_test.ps1 # Interactive secret-safe synthetic test setup script
+```
+
+</details>
+
+<details>
+<summary><strong>Complete environment variable reference</strong></summary>
 
 Copy [`.env.example`](.env.example) and generate unique cryptographic secrets for production (`python -c "import secrets; print(secrets.token_urlsafe(48))"`):
 
@@ -493,9 +431,10 @@ Copy [`.env.example`](.env.example) and generate unique cryptographic secrets fo
 | `NEXT_PUBLIC_API_URL` | Frontend | `http://localhost:8000` (local) or `https://jeevansetu-api-doda.onrender.com` (prod) |
 | `NEXT_PUBLIC_DEMO_MODE` | Frontend | `true` for synthetic demo sign-in drawer; **`false` for non-demo deployments** |
 
----
+</details>
 
-## 16. API Endpoint Reference
+<details>
+<summary><strong>API endpoint reference</strong></summary>
 
 Full interactive OpenAPI schema: **[jeevansetu-api-doda.onrender.com/docs](https://jeevansetu-api-doda.onrender.com/docs)**
 
@@ -512,9 +451,10 @@ Full interactive OpenAPI schema: **[jeevansetu-api-doda.onrender.com/docs](https
 | **Kipps Callbacks** | `POST /api/v1/integrations/kipps/functions/{tool_name}` | `X-JeevanSetu-Tool-Key` | Authenticated external agent tool callbacks (9 allowlisted tools) |
 | **Kipps Webhook** | `POST /api/v1/integrations/kipps/webhook` | `X-Kipps-Signature` | Inbound HMAC-SHA256 webhook event ingestion |
 
----
+</details>
 
-## 17. Kipps.AI Agent Configuration Guide
+<details>
+<summary><strong>Kipps agent setup and troubleshooting</strong></summary>
 
 Step-by-step setup details live in [`docs/KIPPS_DASHBOARD_CONFIG.md`](docs/KIPPS_DASHBOARD_CONFIG.md) and [`docs/KIPPS_INTEGRATION.md`](docs/KIPPS_INTEGRATION.md). Summary:
 
@@ -529,18 +469,20 @@ Step-by-step setup details live in [`docs/KIPPS_DASHBOARD_CONFIG.md`](docs/KIPPS
 - **Custom Gemini API Key Failures:** During testing, attaching a custom Gemini key failed inside Kipps in ~1.6s; switching to Kipps' built-in `GPT 4.1` resolved inference cleanly.
 - **Kipps Developer API Auth Header:** Official Kipps backend API uses `Authorization: Api-Key <KEY>` (`Bearer` returns `401`).
 
----
+</details>
 
-## 18. Database and Workflow Persistence
+<details>
+<summary><strong>Database and workflow persistence</strong></summary>
 
-- **18 Tenant-Scoped Tables** managed via Alembic (`alembic upgrade head`): hospitals, users, roles, patients, discharge records, care plans, care tasks, appointments, diagnostic orders, support requests, conversations, messages, agent workflows, workflow executions, tool invocations, escalations, notifications, idempotency records, and immutable audit logs.
+- **18 Tenant-Scoped Tables** managed via Alembic (`alembic upgrade head`): hospitals, users, roles, patients, discharge records, care plans, care tasks, appointments, diagnostic orders, support requests, conversations, messages, agent workflows, workflow executions, tool invocations, escalations, notifications, idempotency records, and audit logs.
 - **Strict Tenant Isolation:** Every query scopes by `hospital_id`; external callbacks additionally verify `workflow.patient_id` and `workflow.care_task_id` (`403` on mismatch).
 - **Idempotency:** `idempotency_records` prevents duplicate bookings and duplicate webhook side effects.
 - **Timezone Storage:** All `scheduled_at` timestamps use `TIMESTAMPTZ` (UTC in Postgres), computed and displayed consistently in `Asia/Kolkata` (fixed in commit `6114a36`).
 
----
+</details>
 
-## 19. Testing and Verified Results
+
+## Verification and tests
 
 ```bash
 # Backend (24 tests)
@@ -560,37 +502,28 @@ cd frontend && npm run typecheck && npm test
 | **Coordinator Approval Scenario A** | **Simulated** | Verified in hospital console (`APPROVE` → `CONFIRMED` → `RESOLVED`) |
 | **Proactive Outbound Campaigns** | **Simulated** | Honestly reported as `local_simulator` (`KIPPS_WEBHOOK_TRIGGER_URL` unconfigured) |
 
----
-
-## 20. Privacy, Security and Human Oversight
+## Safety, security and limitations
 
 - **Authentication & RBAC:** bcrypt password hashing, JWT access/refresh tokens, strict role permissions (`hospital_admin`, `care_coordinator`, `clinical_reviewer`), production startup guard rejecting default secrets.
 - **Webhook & Callback Protection:** Constant-time `hmac.compare_digest` verification for both `X-Kipps-Signature` (HMAC-SHA256) and `X-JeevanSetu-Tool-Key`, plus allowlist blocking internal tools (`update_workflow_status` → `403`).
 - **Cross-Patient Isolation:** Mismatched `patient_id`, `care_task_id`, or `phone` against `workflow_id` strictly returns `403`; `require_approval_override` is stripped on external callbacks.
 - **Log Sanitization:** Render structured logs emit header names and JSON body key names only — never secret values or phone numbers.
-- **Safe Synthetic Demo Access:** On [`/login`](https://jeevansetu-11.vercel.app/login), expand *Explore demo workspace* to sign in with synthetic demo roles. **Zero real patient data** exists in production; no privileged credentials are published in this README.
+- **Synthetic Demo Access:** On [`/login`](https://jeevansetu-11.vercel.app/login), expand *Explore demo workspace* to sign in with synthetic demo roles. The demo uses synthetic records; no privileged credentials are published in this README. Publicly seeded demo accounts must never protect real patient data; disable demo access, provision unique staff credentials and validate sender identity before any non-demo use.
 
----
-
-## 21. Current Limitations and Future Scope
+### Known limitations
 
 1. **Sender Identity Binding (Important):** Matching caller-supplied `phone`/`workflow_id` blocks cross-patient pivoting (`403`), **but** Kipps' `Add API Function` modal lacks a server-injected trusted `wa_id` variable. Do **not** connect real patient PHI until Kipps supports trusted sender binding or signed session tokens.
 2. **Outbound Post-Approval Confirmations:** Proactive outbound campaigns remain in `local_simulator` mode (`KIPPS_WEBHOOK_TRIGGER_URL` unconfigured). This project does **not** claim live outbound WhatsApp confirmation delivery after coordinator approval.
 3. **Existing Live Booking Approval UI Gap:** Calling `request_appointment_booking` directly from Kipps saves `Appointment.status = PENDING_APPROVAL` without auto-creating an `Escalation` row (unlike `engine.py` Scenario A), so the historical `17:12 IST` row renders read-only on `/patients/...` while full `Approve → RESOLVED` is demonstrated via Scenario A in `/agent` → `/escalations`.
 4. **Historical Record Timezone:** The `17:12 IST` live test row remains stored as originally captured (`2026-12-24T14:00:00Z`) to preserve audit integrity; commit `6114a36` ensures all new slots/bookings use `Asia/Kolkata` consistently.
-5. **Multilingual & Clinical Validation:** Only **English** is live-tested on WhatsApp. Telugu, Kannada, Devanagari Hindi scripts, regional red-flag QA, clinical safety certification, DISHA/DPDP compliance, and HL7 FHIR/EHR sync are planned future work. See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+5. **Multilingual & Clinical Validation:** Only **English** is live-tested on WhatsApp. Regional live testing and clinically validated safety screening remain future work; multilingual backend enhancements exist on a separate, undeployed branch. Clinical certification, privacy compliance review and EHR interoperability are not established. See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 6. **Post-Demo Operational Hardening:** Re-enable `manual_reply_enabled` on Kipps after demos to protect WhatsApp coexistence threads, and set `SYNTHETIC_DEMO_MODE=false` + `NEXT_PUBLIC_DEMO_MODE=false` while replacing seeded accounts before any non-demo deployment.
 
----
+<img src="docs/assets/section-divider.svg" alt="" width="100%" />
 
-## 22. Developer Information and Acknowledgements
-
-- **Repository:** [github.com/manikumarkundena/jeevan-setu](https://github.com/manikumarkundena/jeevan-setu)
-- **Built For:** Build for New Age India 2026 — **Kipps.AI Season 2** (Track 02: Support)
-- **Acknowledgements:** **Kipps.AI** for WhatsApp Agent orchestration and built-in `GPT 4.1` hackathon credits, plus **Vercel**, **Render**, and **Neon** for cloud hosting.
 
 <div align="center">
-  <img src="docs/assets/section-divider.svg" alt="" width="100%" />
-  <br/>
-  <sub><strong>JeevanSetu</strong> — <em>Beyond reminders. Towards resolution.</em> · Synthetic prototype only; not a medical device.</sub>
+  <strong>JeevanSetu</strong> · Beyond reminders. Towards resolution.
+  <p>Built for Kipps.AI Season 2 — Track 02: Support</p>
+  <sub>Acknowledgements: Kipps.AI, Vercel, Render and Neon.</sub>
 </div>
