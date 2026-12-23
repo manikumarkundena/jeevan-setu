@@ -32,6 +32,29 @@ CONFIRM_RE = re.compile(
 SLOT_INDEX_RE = re.compile(r"\b(?:option|slot|#)?\s*([123])\b", re.I)
 
 
+# Focused Devanagari (Hindi) and Telugu routine barrier hints (non-clinical only)
+_HI_TE_FINANCIAL = (
+    "खर्च", "पैसे", "पैसा", "महंगा", "फीस", "बिल", "बीमा", "आर्थिक",
+    "ఖర్చు", "డబ్బు", "డబ్బులు", "ధర", "బిల్", "ఆర్థిక", "ఇన్సూరెన్స్",
+)
+_HI_TE_AVAILABILITY = (
+    "समय", "कल", "काम", "ऑफिस", "स्लॉट", "दोपहर", "सुबह", "शाम", "तारीख", "बदल", "अपॉइंटमेंट",
+    "సమయం", "రేపు", "పని", "ఆఫీస్", "స్లాట్", "మధ్యాహ్నం", "ఉదయం", "సాయంత్రం", "అపాయింట్‌మెంట్", "అపాయింట్మెంట్", "మార్చ",
+)
+_HI_TE_TRANSPORT = (
+    "गाड़ी", "बस", "ऑटो", "यात्रा", "आने जाने", "दूरी",
+    "వాహనం", "బస్సు", "ఆటో", "ప్రయాణం", "దూరం",
+)
+_HI_TE_HUMAN = (
+    "डॉक्टर से बात", "नर्स", "स्टाफ", "इंसान", "कॉल करें", "कोऑर्डिनेटर",
+    "డాక్టర్", "నర్స్", "సిబ్బంది", "కాల్ చేయండి", "మాట్లాడాలి",
+)
+_HI_TE_CONFIRM = (
+    "हाँ", "हां", "ठीक है", "पक्का", "बुक कर",
+    "అవును", "సరే", "బుక్ చేయండి", "ఓకే",
+)
+
+
 @dataclass(slots=True)
 class BarrierAnalysis:
     barrier_category: str  # FINANCIAL | AVAILABILITY | TRANSPORT | UNDERSTANDING | HUMAN_REQUEST | CONFIRMATION | OTHER
@@ -48,14 +71,16 @@ def classify_patient_message(message_text: str, *, awaiting_slot_selection: bool
 
     preferred_tod: str | None = None
     lower = text.lower()
-    if any(w in lower for w in ("morning", "subah", "10", "9", "11")):
+    if any(w in lower for w in ("morning", "subah", "सुबह", "ఉదయం", "10", "9", "11")):
         preferred_tod = "morning"
-    elif any(w in lower for w in ("afternoon", "dopahar", "2", "3", "4")):
+    elif any(w in lower for w in ("afternoon", "dopahar", "दोपहर", "మధ్యాహ్నం", "2", "3", "4")):
         preferred_tod = "afternoon"
-    elif any(w in lower for w in ("evening", "shaam", "5", "6")):
+    elif any(w in lower for w in ("evening", "shaam", "शाम", "సాయంత్రం", "5", "6")):
         preferred_tod = "evening"
 
-    if awaiting_slot_selection and (selected_slot is not None or CONFIRM_RE.search(text)):
+    if awaiting_slot_selection and (
+        selected_slot is not None or CONFIRM_RE.search(text) or any(tok in text for tok in _HI_TE_CONFIRM)
+    ):
         return BarrierAnalysis(
             barrier_category="CONFIRMATION",
             confidence=0.95,
@@ -64,7 +89,7 @@ def classify_patient_message(message_text: str, *, awaiting_slot_selection: bool
             summary=f"Patient selected reschedule slot option {selected_slot or 1}.",
         )
 
-    if FINANCIAL_RE.search(text):
+    if FINANCIAL_RE.search(text) or any(tok in text for tok in _HI_TE_FINANCIAL):
         return BarrierAnalysis(
             barrier_category="FINANCIAL",
             confidence=0.92,
@@ -73,7 +98,7 @@ def classify_patient_message(message_text: str, *, awaiting_slot_selection: bool
             summary="Patient reported financial/affordability barrier for completing prescribed care.",
         )
 
-    if AVAILABILITY_RE.search(text):
+    if AVAILABILITY_RE.search(text) or any(tok in text for tok in _HI_TE_AVAILABILITY):
         return BarrierAnalysis(
             barrier_category="AVAILABILITY",
             confidence=0.90,
@@ -82,7 +107,7 @@ def classify_patient_message(message_text: str, *, awaiting_slot_selection: bool
             summary="Patient reported scheduling/availability conflict and needs alternative appointment slots.",
         )
 
-    if TRANSPORT_RE.search(text):
+    if TRANSPORT_RE.search(text) or any(tok in text for tok in _HI_TE_TRANSPORT):
         return BarrierAnalysis(
             barrier_category="TRANSPORT",
             confidence=0.88,
@@ -100,7 +125,7 @@ def classify_patient_message(message_text: str, *, awaiting_slot_selection: bool
             summary="Patient needs clarification on discharge or diagnostic preparation instructions.",
         )
 
-    if HUMAN_RE.search(text):
+    if HUMAN_RE.search(text) or any(tok in text for tok in _HI_TE_HUMAN):
         return BarrierAnalysis(
             barrier_category="HUMAN_REQUEST",
             confidence=0.90,
@@ -109,7 +134,7 @@ def classify_patient_message(message_text: str, *, awaiting_slot_selection: bool
             summary="Patient explicitly requested direct communication with hospital staff.",
         )
 
-    if CONFIRM_RE.search(text):
+    if CONFIRM_RE.search(text) or any(tok in text for tok in _HI_TE_CONFIRM):
         return BarrierAnalysis(
             barrier_category="CONFIRMATION",
             confidence=0.80,

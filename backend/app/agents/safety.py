@@ -12,6 +12,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from app.agents.i18n import normalize_language_code, render_emergency_guidance
+
 RED_FLAG_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("chest_pain", re.compile(r"\b(chest\s*pain|chest\s*tightness|seene\s*mein\s*dard|heart\s*pain|pressure\s*in\s*chest)\b", re.I)),
     ("shortness_of_breath", re.compile(r"\b(shortness\s*of\s*breath|can'?t\s*breathe|difficulty\s*breathing|breathless|saans\s*(phool|nahi|lene\s*mein)|gasping)\b", re.I)),
@@ -30,6 +32,7 @@ class SafetyCheckResult:
     matched_flags: list[str]
     severity: str  # "NONE" | "CRITICAL"
     urgent_guidance_message: str | None = None
+    validation_notice: str = "english_hinglish_keyword_screening_only_not_clinically_validated"
 
 
 def evaluate_clinical_safety(
@@ -56,22 +59,8 @@ def evaluate_clinical_safety(
     if not matched:
         return SafetyCheckResult(triggered=False, matched_flags=[], severity="NONE")
 
-    if language == "hi":
-        guidance = (
-            "IMPORTANT / URGENT: Aapne jo lakshan bataye hain unke liye turant doctor ki dekhrekh zaroori hai. "
-            "Kripya intezaar na karein — turant najdeeki Emergency Department jayein ya 108 / 112 par call karein. "
-            f"Aap hamare 24x7 Hospital Emergency Desk ({hospital_helpline}) par bhi turant sampark kar sakte hain. "
-            "Maine aapki clinical care team ko tatkaal alert bhej diya hai; ek qualified clinician aapse jald sampark karenge. "
-            "(Note: JeevanSetu medical diagnosis ya dawai ki salah nahi deta.)"
-        )
-    else:
-        guidance = (
-            "IMPORTANT — URGENT CARE GUIDANCE: The symptoms you described require immediate medical evaluation. "
-            "Please do not wait for a chat reply — seek urgent medical care at the nearest Emergency Department "
-            f"or call emergency services (108 / 112) immediately. You may also reach our 24/7 Hospital Emergency Desk at {hospital_helpline}. "
-            "I have immediately alerted our authorized clinical care team with your conversation details so a clinician can follow up with you right away. "
-            "(JeevanSetu cannot diagnose symptoms or recommend medications.)"
-        )
+    norm_lang = normalize_language_code(language)
+    guidance = render_emergency_guidance(language=norm_lang, hospital_helpline=hospital_helpline)
 
     return SafetyCheckResult(
         triggered=True,

@@ -19,6 +19,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agents.classifier import classify_patient_message
+from app.agents.i18n import (
+    OPT_OUT_EXACT,
+    detect_message_language,
+    is_opt_out_message,
+    render_opt_out_ack,
+    render_outreach_message,
+)
 from app.agents.safety import evaluate_clinical_safety
 from app.agents.tools import AgentToolRunner
 from app.core.exceptions import NotFoundError, WorkflowTransitionError
@@ -52,24 +59,11 @@ VALID_TRANSITIONS: dict[str, set[str]] = {
 }
 
 
-OPT_OUT_KEYWORDS = {
-    "stop",
-    "unsubscribe",
-    "opt out",
-    "opt-out",
-    "optout",
-    "do not message",
-    "cancel messages",
-    "बंद",
-    "रोकें",
-}
+OPT_OUT_KEYWORDS = OPT_OUT_EXACT
 
 
 def _is_opt_out_message(message_text: str) -> bool:
-    normalized = " ".join(message_text.lower().strip().split())
-    if normalized in OPT_OUT_KEYWORDS:
-        return True
-    return any(kw in normalized for kw in ("opt out", "opt-out", "unsubscribe", "do not message"))
+    return is_opt_out_message(message_text)
 
 
 class CareResolutionEngine:
@@ -425,28 +419,15 @@ class CareResolutionEngine:
             "pending_tasks_count": len(pending["tasks"]),
         }
 
-        # Compose empathetic, clear multilingual outreach message
+        # Compose empathetic, clear localized routine outreach (English unchanged vs baseline)
         first_name = patient.full_name.split()[0]
-        if inferred_scenario == "MISSED_APPOINTMENT":
-            outreach = (
-                f"Namaste {first_name}, this is JeevanSetu Care Coordination on behalf of {hospital.name}. "
-                f"We noticed you missed your scheduled follow-up ({task.title}). "
-                "We want to make sure your recovery stays on track. Could you share what prevented you from attending "
-                "(e.g., timing conflict, transport, or anything else) so we can help coordinate a new slot?"
-            )
-        elif inferred_scenario == "FINANCIAL_BARRIER":
-            outreach = (
-                f"Namaste {first_name}, this is JeevanSetu Care Coordination from {hospital.name}. "
-                f"Your post-discharge diagnostic order ({task.title}) is still pending. "
-                "Are you facing any difficulty completing this test — such as cost, timing, or fasting instructions? "
-                "Please reply and our team will help coordinate the right support."
-            )
-        else:
-            outreach = (
-                f"Namaste {first_name}, this is JeevanSetu Care Coordination from {hospital.name} checking in after your discharge. "
-                f"Regarding your care task ({task.title}), how are you feeling today and are you facing any difficulties "
-                "or symptoms we should know about?"
-            )
+        outreach = render_outreach_message(
+            scenario=inferred_scenario,
+            first_name=first_name,
+            hospital_name=hospital.name,
+            task_title=task.title,
+            language=patient.preferred_language,
+        )
 
         self._send_whatsapp(
             workflow=workflow,
@@ -528,7 +509,8 @@ class CareResolutionEngine:
         )
         workflow.conversation_id = conversation.id
 
-        # Persist incoming patient message first
+        # Persist incoming patient message first (language detection is metadata/routing only)
+        lang_det = detect_message_language(message_text, fallback_language=patient.preferred_language)
         inbound_msg = ConversationMessage(
             hospital_id=hospital_id,
             conversation_id=conversation.id,
@@ -537,7 +519,12 @@ class CareResolutionEngine:
             body=message_text,
             external_message_id=external_event_id,
             delivery_status="RECEIVED",
-            metadata_json={"actor_type": actor_type},
+            metadata_json={
+                "actor_type": actor_type,
+                "detected_language": lang_det.language,
+                "detected_script": lang_det.script,
+                "language_source": lang_det.source,
+            },
         )
         self.db.add(inbound_msg)
         conversation.last_message_at = datetime.now(timezone.utc)
@@ -565,7 +552,7 @@ class CareResolutionEngine:
                 entity_type="Patient",
                 entity_id=patient.id,
                 outcome="SUCCESS",
-                metadata={"workflow_id": str(workflow.id)},
+                metadata={"workflow_id": str(workflow.id), "detected_language": lang_det.language},
             )
             create_notification(
                 self.db,
@@ -581,6 +568,8 @@ class CareResolutionEngine:
                 "opted_out": True,
                 "whatsapp_opted_in": False,
                 "agent_reply": None,
+                "opt_out_ack": render_opt_out_ack(lang_det.language),
+                "detected_language": lang_det.language,
                 "is_simulated": self.provider.is_simulated,
             }
             if external_event_id:

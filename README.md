@@ -358,21 +358,31 @@ All screenshots below are genuine captures from our deployed Vercel, Kipps.AI, a
 
 ---
 
-## 11. Multilingual Support Matrix (Honest Status)
+## 11. Multilingual Support Matrix *(Post-Submission Branch: `feature/multilingual-whatsapp`)*
 
-| Capability | English | Hindi / Hinglish | Telugu / Kannada / Other Indian Languages | Auto Language Detection |
-| :--- | :---: | :---: | :---: | :---: |
-| **Implemented in backend code** | Yes | Partial (Romanized Hinglish + 2 Devanagari opt-out words) | **No** | **No** |
-| **Kipps agent system prompt** | Yes | Yes (*"plain English or Hindi"*) | Not explicitly instructed | Not explicitly instructed |
-| **Model-supported (`GPT 4.1`)** | Yes | Yes | Yes *(untested base LLM capability)* | Yes *(native LLM behavior, unconfigured)* |
-| **Live-tested on WhatsApp (Dec 23)** | **Yes** | **No** | **No** | **No** |
+> **Branch note:** Submission baseline **`c9eff06`** remains untouched on `main`. The backend i18n module below lives on **`feature/multilingual-whatsapp`** (not yet merged or deployed). The Kipps.AI `<multilingual_support>` prompt is saved on the live agent (`Dec 23, 2026, 03:35:35 PM Active`).
 
-**Exact codebase details:**
-- `Patient.preferred_language` is persisted in PostgreSQL (`backend/app/models/patient.py`), returned by `get_patient_context`, and seeded as `"en"` or `"hi"` only.
-- `OPT_OUT_KEYWORDS` (`backend/app/agents/engine.py`) includes English phrases plus **two Devanagari Hindi keywords** (`"बंद"`, `"रोकें"`).
-- `classifier.py` and `safety.py` use deterministic regex rules for **English and Romanized Hinglish** (`paise`, `kharcha`, `samay`, `seene mein dard`, `saans phool`, `khoon bah`, `behosh`, `tez bukhar`).
-- Emergency guidance templates in `safety.py` exist for `"en"` and `"hi"` (Romanized Hindi) only.
-- **Only English** has been verified through live end-to-end WhatsApp testing. Regional-language clinical triage QA and Devanagari/Telugu/Kannada scripts remain future work.
+| Language | Kipps `GPT 4.1` Prompt | Backend Opt-Out | Backend Routine Outreach | Backend Barrier Classifier | Emergency Guidance | Live WhatsApp Tested |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **English (`en`)** | Yes | Yes | Yes | Yes | English (`108 / 112`) | **Yes (`17:12 IST`)** |
+| **Hindi (`hi`)** | Yes | Yes (`बंद`, `रोकें`) | Yes (Devanagari) | Yes (Devanagari + Hinglish) | Draft Romanized HI *(not clinically validated)* | **Pending live test** |
+| **Hinglish (`hi-latn`)** | Yes | Yes (`band karo`) | English fallback | Yes (Romanized markers) | English + `108 / 112` | **Pending live test** |
+| **Telugu (`te`)** | Yes | Yes (`ఆపండి`, `వద్దు`) | Yes (Telugu) | Yes (core Telugu routine hints) | Draft TE + English *(not clinically validated)* | **Pending live test** |
+| **Kannada (`kn`)** | Yes | Yes (`ನಿಲ್ಲಿಸಿ`, `ಬೇಡ`) | Yes (Kannada) | Fallback → `OTHER` (human review) | Draft KN + English *(not clinically validated)* | **Pending live test** |
+| **Tamil (`ta`)** | Yes | Yes (`நிறுத்து`, `வேண்டாம்`) | English fallback | Fallback → `OTHER` (human review) | English + notice *(not clinically validated)* | Not yet tested |
+| **Bengali (`bn`)** | Yes | Yes (`বন্ধ`, `থামান`) | English fallback | Fallback → `OTHER` (human review) | English + notice *(not clinically validated)* | Not yet tested |
+| **Marathi (`mr`)** | Yes | Yes (`थांबवा`, `नको`) | English fallback | Fallback → `OTHER` (human review) | English + notice *(not clinically validated)* | Not yet tested |
+
+**Safety & localization distinctions:**
+- **`backend/app/agents/i18n.py`** provides `normalize_language_code`, deterministic Unicode script detection (routing/metadata only — **never** used alone for consequential clinical decisions), opt-out handling across all 8 languages, localized routine outreach (`en`/`hi`/`te`/`kn`), and draft emergency guidance paired with English + `108 / 112`.
+- **Conversational support ≠ clinically validated regional triage:** Red-flag regex rules remain English + Romanized Hinglish only, and `SafetyCheckResult.validation_notice` explicitly records `"english_hinglish_keyword_screening_only_not_clinically_validated"`.
+- **Only English** has been live-tested end-to-end on WhatsApp so far. Hindi, Telugu, Kannada, and language-switching live tests require messages from the consenting external test handset (`+91••••••27`).
+
+<div align="center">
+  <img src="docs/assets/kipps-multilingual-prompt.png" alt="Kipps.AI GPT 4.1 Multilingual Prompt Configuration" width="80%" />
+  <br/>
+  <em>Updated <code>JeevanSetu Care Companion</code> Default Instructions on Kipps.AI (<code>Dec 23, 2026, 03:35:35 PM Active</code>).</em>
+</div>
 
 ---
 
