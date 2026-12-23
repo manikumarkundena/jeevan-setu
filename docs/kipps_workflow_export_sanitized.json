@@ -1,0 +1,39 @@
+{
+  "_note": "Sanitized architectural export of the JeevanSetu Care Companion agent configuration on Kipps.AI. Kipps dashboard does not provide a native secret-free JSON export button; zero API keys, tool callback keys, or phone numbers are included.",
+  "exported_at": "2026-12-23T18:05:00+05:30",
+  "agent_name": "JeevanSetu Care Companion",
+  "agent_id": "d75fab5a-196d-4d07-ab9e-4735af14d3ec",
+  "workspace": "Personal-1722",
+  "provider": "openai",
+  "model": "GPT 4.1",
+  "temperature": 0.2,
+  "automatic_agent_handover_on_inactivity": false,
+  "whatsapp_number": "+91••••••615",
+  "authentication_header_name": "X-JeevanSetu-Tool-Key",
+  "authentication_header_value": "<REDACTED>",
+  "base_endpoint": "https://jeevansetu-api-doda.onrender.com/api/v1/integrations/kipps/functions",
+  "api_functions": [
+    { "name": "get_patient_context", "method": "POST", "url": "https://jeevansetu-api-doda.onrender.com/api/v1/integrations/kipps/functions/get_patient_context", "requires_identity": true, "verified_live_2026_12_23": true },
+    { "name": "get_care_plan", "method": "POST", "url": "https://jeevansetu-api-doda.onrender.com/api/v1/integrations/kipps/functions/get_care_plan", "requires_identity": true, "verified_live_2026_12_23": false },
+    { "name": "get_pending_tasks", "method": "POST", "url": "https://jeevansetu-api-doda.onrender.com/api/v1/integrations/kipps/functions/get_pending_tasks", "requires_identity": true, "verified_live_2026_12_23": true },
+    { "name": "get_available_appointments", "method": "POST", "url": "https://jeevansetu-api-doda.onrender.com/api/v1/integrations/kipps/functions/get_available_appointments", "requires_identity": false, "verified_live_2026_12_23": true },
+    { "name": "request_appointment_booking", "method": "POST", "url": "https://jeevansetu-api-doda.onrender.com/api/v1/integrations/kipps/functions/request_appointment_booking", "requires_identity": true, "verified_live_2026_12_23": true },
+    { "name": "request_diagnostic_coordination", "method": "POST", "url": "https://jeevansetu-api-doda.onrender.com/api/v1/integrations/kipps/functions/request_diagnostic_coordination", "requires_identity": true, "verified_live_2026_12_23": false },
+    { "name": "create_support_request", "method": "POST", "url": "https://jeevansetu-api-doda.onrender.com/api/v1/integrations/kipps/functions/create_support_request", "requires_identity": true, "verified_live_2026_12_23": false },
+    { "name": "schedule_follow_up", "method": "POST", "url": "https://jeevansetu-api-doda.onrender.com/api/v1/integrations/kipps/functions/schedule_follow_up", "requires_identity": true, "verified_live_2026_12_23": false },
+    { "name": "create_escalation", "method": "POST", "url": "https://jeevansetu-api-doda.onrender.com/api/v1/integrations/kipps/functions/create_escalation", "requires_identity": true, "verified_live_2026_12_23": false }
+  ],
+  "tag_contact_functions": [
+    { "name": "tag_clinical_escalation", "tag": "clinical_escalation_pending" },
+    { "name": "tag_financial_barrier", "tag": "financial_assistance_requested" }
+  ],
+  "handoff_functions": [
+    { "name": "assign_to_human_agent", "routing": "Round Robin", "verified_live_2026_12_23": true }
+  ],
+  "capability_status": {
+    "inbound_api_functions": "live_authenticated",
+    "inbound_webhooks": "live_authenticated",
+    "outbound_campaigns": "local_simulator",
+    "synthetic_demo_mode": true
+  }
+}

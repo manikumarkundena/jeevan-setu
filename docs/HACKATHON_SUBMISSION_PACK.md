@@ -17,7 +17,7 @@
 **Short Tagline:** *Beyond reminders. Towards resolution.*
 
 **One-Paragraph Summary:**  
-JeevanSetu is a post-discharge patient care-gap resolution platform built for Indian hospitals on **Kipps.AI WhatsApp Agents**, **FastAPI**, **PostgreSQL 16**, and **Next.js**. Traditional discharge reminders stop at sending a notification. JeevanSetu investigates *why* a patient missed a follow-up or diagnostic test over multilingual WhatsApp (English/Hindi), executes typed and policy-governed resolution tools, enforces mandatory human coordinator approval for sensitive changes, triggers deterministic zero-delay clinical safety escalation for red-flag symptoms (without diagnosing or prescribing), pauses routine AI automation immediately after clinical escalation, and preserves a complete tenant-isolated audit trail for hospital teams.
+JeevanSetu is a post-discharge patient care-gap resolution platform built for Indian hospitals on **Kipps.AI WhatsApp Agents**, **FastAPI**, **PostgreSQL 16**, and **Next.js**. Traditional discharge reminders stop at sending a notification. JeevanSetu investigates *why* a patient missed a follow-up or diagnostic test over WhatsApp (built for English and Hindi/Hinglish workflows, with English live-tested and `GPT 4.1` base model multilingual support), executes typed and policy-governed resolution tools, enforces mandatory human coordinator approval for sensitive changes, triggers deterministic zero-delay clinical safety escalation for red-flag symptoms (without diagnosing or prescribing), pauses routine AI automation immediately after clinical escalation, and preserves a complete tenant-isolated audit trail for hospital teams.
 
 ---
 
@@ -29,7 +29,7 @@ After hospital discharge, patients frequently miss follow-up appointments or del
 ## 3. Solution
 JeevanSetu pairs a **WhatsApp-native Kipps.AI Care Companion** with a **persistent, human-supervised care-gap resolution engine**:
 1. **Detects** overdue or missed post-discharge follow-ups and diagnostic orders.
-2. **Communicates** in plain English/Hindi via WhatsApp (respecting `STOP` / `OPT OUT` / `बंद` / `रोकें` immediately).
+2. **Communicates** in plain English/Hinglish via WhatsApp (English live-tested; `preferred_language` DB field and `STOP` / `OPT OUT` / `बंद` / `रोकें` opt-out handling).
 3. **Understands & Acts** through **9 typed, tenant-scoped API functions** (`get_patient_context`, `get_care_plan`, `get_pending_tasks`, `get_available_appointments`, `request_appointment_booking`, `request_diagnostic_coordination`, `create_support_request`, `schedule_follow_up`, `create_escalation`).
 4. **Enforces Human Oversight** — mandatory coordinator approval for appointment reschedules; strictly validates financial assistance against hospital-approved programs only (never invents discounts).
 5. **Protects Patient Safety** — deterministic red-flag symptom filter dispatches immediate emergency care guidance (`108` / `112` + 24/7 Hospital Helpline), refuses to diagnose/prescribe, creates a `CRITICAL` clinician escalation, and **hard-pauses routine AI replies** while `ESCALATED`.

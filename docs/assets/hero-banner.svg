@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-label="JeevanSetu — Bridging the gaps in post-discharge care. Kipps.AI Hackathon 2026 Track 02 — WhatsApp Resolution + Escalation.">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071B24"/>
+      <stop offset="48%" stop-color="#0C3530"/>
+      <stop offset="100%" stop-color="#087F5B"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="85%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#19A77A" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#19A77A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="12%" cy="88%" r="40%">
+      <stop offset="0%" stop-color="#0EA5A4" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0EA5A4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pulseLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.1"/>
+      <stop offset="45%" stop-color="#5EEAD4" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#E7B45A" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="logoBox" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14A477"/>
+      <stop offset="100%" stop-color="#087F5B"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Rounded container -->
+  <rect width="1280" height="340" rx="22" fill="url(#bg)"/>
+  <rect width="1280" height="340" rx="22" fill="url(#grid)"/>
+  <rect width="1280" height="340" rx="22" fill="url(#glow1)"/>
+  <rect width="1280" height="340" rx="22" fill="url(#glow2)"/>
+  <rect x="1" y="1" width="1278" height="338" rx="21" fill="none" stroke="#5EEAD4" stroke-opacity="0.22" stroke-width="1.5"/>
+
+  <!-- Right-side clean care-resolution pathway graphic -->
+  <g transform="translate(830, 56)">
+    <rect x="0" y="0" width="388" height="228" rx="18" fill="#06221F" fill-opacity="0.62" stroke="#5EEAD4" stroke-opacity="0.24" stroke-width="1.2"/>
+    <text x="26" y="34" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.4" fill="#99F6E4">VERIFIED LIVE PIPELINE  •  DEC 23, 2026</text>
+
+    <!-- Connector line -->
+    <line x1="42" y1="74" x2="42" y2="188" stroke="#19A77A" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="4 4"/>
+
+    <!-- Node 1 -->
+    <circle cx="42" cy="74" r="9" fill="#14A477"/>
+    <circle cx="42" cy="74" r="4" fill="#FFFFFF"/>
+    <text x="64" y="70" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">WhatsApp  ↔  Kipps.AI (GPT 4.1)</text>
+    <text x="64" y="88" font-family="Consolas, monospace" font-size="11.5" fill="#A7F3D0">get_patient_context  •  get_pending_tasks</text>
+
+    <!-- Node 2 -->
+    <circle cx="42" cy="130" r="9" fill="#0EA5A4"/>
+    <circle cx="42" cy="130" r="4" fill="#FFFFFF"/>
+    <text x="64" y="126" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">FastAPI  →  Neon PostgreSQL 16</text>
+    <text x="64" y="144" font-family="Consolas, monospace" font-size="11.5" fill="#A7F3D0">4/4 live tools (10–22 ms)  •  0 duplicates</text>
+
+    <!-- Node 3 -->
+    <circle cx="42" cy="186" r="9" fill="#E7B45A"/>
+    <circle cx="42" cy="186" r="4" fill="#071B24"/>
+    <text x="64" y="182" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Human Oversight &amp; Handoff</text>
+    <text x="64" y="200" font-family="Consolas, monospace" font-size="11.5" fill="#FDE68A">PENDING_APPROVAL  •  assign_to_human_agent</text>
+  </g>
+
+  <!-- Subtle ECG waveform accent along bottom-left -->
+  <path d="M 64 294 L 310 294 L 328 274 L 348 310 L 368 258 L 386 298 L 402 294 L 770 294" fill="none" stroke="url(#pulseLine)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Top hackathon pill -->
+  <g transform="translate(64, 48)">
+    <rect width="468" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.11" stroke="#5EEAD4" stroke-opacity="0.35" stroke-width="1"/>
+    <circle cx="18" cy="16" r="4.5" fill="#E7B45A"/>
+    <text x="32" y="21" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5" font-weight="700" letter-spacing="0.8" fill="#E8F4ED">KIPPS.AI HACKATHON 2026  •  TRACK 02 — SUPPORT</text>
+  </g>
+
+  <!-- Authentic JeevanSetu Logo Mark (from Primitives.tsx) -->
+  <g transform="translate(64, 108)">
+    <rect width="68" height="68" rx="18" fill="url(#logoBox)" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>
+    <svg x="13" y="13" width="42" height="42" viewBox="0 0 28 28" fill="none">
+      <path d="M4 15.5h4.2l2.3-6.5 3.6 10.5 2.7-6.2 1.8 2.2H24" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="22.5" cy="8.5" r="2.2" fill="#E7B45A"/>
+    </svg>
+  </g>
+
+  <!-- Main Wordmark & Tagline -->
+  <text x="150" y="158" font-family="Segoe UI, Manrope, Inter, Arial, sans-serif" font-size="58" font-weight="800" letter-spacing="-1.2" fill="#FFFFFF">JeevanSetu</text>
+  <text x="64" y="212" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="24" font-weight="500" fill="#BCE8D7">Bridging the gaps in post-discharge care.</text>
+  <text x="64" y="248" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#CBD5E1">Track 02 — WhatsApp Resolution + Escalation  •  Beyond reminders. Towards resolution.</text>
+</svg>

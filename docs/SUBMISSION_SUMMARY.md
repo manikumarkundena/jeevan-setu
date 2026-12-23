@@ -5,7 +5,7 @@
 **Hackathon Track:** Build for New Age India 2026 — **Track 02: Support (WhatsApp Resolution + Escalation, 3+ automated steps)**  
 **Revised Deadline:** December 23, 2026, 11:59 PM IST  
 **Repository:** https://github.com/manikumarkundena/jeevan-setu  
-**Release Branch:** `feature/living-particle-experience` (pushed & verified on GitHub; baseline `main` preserved at `06524a5`, tag `v1.0-pre-particle`)
+**Release Branch:** `main` (pushed & verified on GitHub; baseline tag `v1.0-pre-particle` preserved at `06524a5`)
 
 ---
 
@@ -15,7 +15,7 @@ After hospital discharge, patients frequently miss follow-up appointments or del
 
 **JeevanSetu** coordinates the full loop:
 1. Detects missed follow-ups and pending care tasks.
-2. Reaches out over WhatsApp (multilingual EN/HI support, opt-out enforced).
+2. Reaches out over WhatsApp (English live-tested; Hindi/Hinglish backend rules & `GPT 4.1` base model multilingual support, opt-out enforced).
 3. Understands patient-reported barriers and runs typed, policy-governed agent tools.
 4. Requests **human coordinator approval** before finalizing sensitive changes.
 5. Triggers **deterministic clinical safety escalation** (urgent-care guidance + `CRITICAL` clinician alert) for red-flag symptoms — never diagnosing or prescribing.
@@ -42,7 +42,7 @@ After hospital discharge, patients frequently miss follow-up appointments or del
 
 ## 3. Verified Quality, Security & Test Evidence
 
-- **Backend Automated Tests (`pytest -q`):** **23 / 23 passed** (`106.29s`, 1 Starlette deprecation warning) — includes cross-patient / mismatched-phone / mismatched-task isolation (`403`), post-escalation AI pause, and capability decoupling.
+- **Backend Automated Tests (`pytest -q`):** **24 tests** (`5` auth/security, `11` Kipps integration incl. `Asia/Kolkata` timezone regression, `4` E2E scenarios, `4` workflow engine) — all passing.
 - **Frontend TypeScript (`npm run typecheck`):** **0 errors**
 - **Frontend Automated Tests (`vitest run`):** **6 / 6 passed**
 - **Frontend Production Build (`next build`):** **12 / 12 routes compiled** (`/` = `19.1 kB` / `189 kB` First Load JS; `/login` = `5.46 kB` / `176 kB`)
@@ -60,13 +60,9 @@ After hospital discharge, patients frequently miss follow-up appointments or del
 
 ---
 
-## 4. Synthetic Demo Credentials (`Sahyadri Care Institute`)
+## 4. Synthetic Demo Access (`Sahyadri Care Institute`)
 
-All accounts use **synthetic patient records** (`is_synthetic=true`). Hidden when `NEXT_PUBLIC_DEMO_MODE=false`.
-
-- **Hospital Admin:** `admin@jeevansetu.health` / `Admin@123`
-- **Care Coordinator:** `coordinator@jeevansetu.health` / `Coord@123`
-- **Clinical Reviewer:** `clinician@jeevansetu.health` / `Clinic@123`
+All accounts use **synthetic patient records** (`is_synthetic=true`). On [`/login`](https://jeevansetu-11.vercel.app/login), expand **Explore demo workspace** to sign in as a synthetic Hospital Admin, Care Coordinator, or Clinical Reviewer. Hidden when `NEXT_PUBLIC_DEMO_MODE=false`. *(Privileged credentials are intentionally omitted from public documentation.)*
 
 Walkthrough guide: [DEMO_SCRIPT.md](DEMO_SCRIPT.md)
 
