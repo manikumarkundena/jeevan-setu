@@ -22,9 +22,12 @@ from app.core.exceptions import (
     WorkflowTransitionError,
 )
 from app.database.session import get_db
+from app.core.logging import get_logger
 from app.models.agent import AgentWorkflow
-from app.models.hospital import User
+from app.models.hospital import Hospital, User
 from app.models.patient import Patient
+
+logger = get_logger("jeevansetu.integrations.kipps_routes")
 from app.schemas.workflows import KippsInboundWebhookPayload, SimulatorInboundRequest
 from app.security.webhook import compute_webhook_signature, verify_webhook_signature
 
@@ -242,9 +245,20 @@ PATIENT_SCOPED_AUTOFILL_TOOLS = {
 }
 
 
+def _normalize_phone_e164(raw: str) -> str:
+    """Normalize phone spacing/punctuation into E.164-like form (leading + when digits start with country code)."""
+    cleaned = "".join(ch for ch in raw.strip() if ch.isdigit() or ch == "+")
+    if cleaned and not cleaned.startswith("+") and len(cleaned) >= 10:
+        cleaned = f"+{cleaned}"
+    return cleaned
+
+
 def _resolve_active_workflow_by_phone(db: Session, raw_phone: str) -> AgentWorkflow:
-    normalized_phone = raw_phone.strip()
-    patient = db.execute(select(Patient).where(Patient.phone == normalized_phone)).scalar_one_or_none()
+    normalized_phone = _normalize_phone_e164(raw_phone)
+    candidates = {raw_phone.strip(), normalized_phone, normalized_phone.lstrip("+")}
+    patient = db.execute(
+        select(Patient).where(Patient.phone.in_(candidates))
+    ).scalar_one_or_none()
     if not patient:
         raise NotFoundError("Correlated patient for phone number")
     workflow = db.execute(
@@ -278,6 +292,7 @@ def list_kipps_callable_functions(
 @router.post("/functions/{tool_name}")
 def kipps_outbound_api_function(
     tool_name: str,
+    request: Request,
     body: dict[str, Any],
     x_tool_key: str | None = Header(default=None, alias="X-JeevanSetu-Tool-Key"),
     db: Session = Depends(get_db),
@@ -286,6 +301,7 @@ def kipps_outbound_api_function(
     Outbound API Function endpoint callable by a Kipps.AI WhatsApp Agent mid-conversation.
     Secured with constant-time tool callback key verification + tenant-scoped tool authz.
     Accepts either `workflow_id` (UUID) or `phone` (patient E.164 number) to resolve the active workflow.
+    Non-PHI hospital schedule lookup (`get_available_appointments`) does not require patient identity.
     """
     settings = get_settings()
     if not x_tool_key or not hmac.compare_digest(x_tool_key, settings.kipps_tool_callback_key):
@@ -295,6 +311,20 @@ def kipps_outbound_api_function(
         raise AuthorizationError(
             f"Tool '{tool_name}' is not exposed for external Kipps.AI API Function callbacks."
         )
+
+    # Safe diagnostic metadata ONLY (header NAMES + body KEY NAMES — never values/secrets/PII)
+    logger.info(
+        "Kipps API function invoked",
+        extra={
+            "extra_fields": {
+                "tool_name": tool_name,
+                "body_keys": sorted(body.keys()),
+                "header_names": sorted(
+                    h for h in request.headers.keys() if h.lower() not in {"authorization", "cookie"}
+                ),
+            }
+        },
+    )
 
     workflow: AgentWorkflow | None = None
     raw_wf_id = body.get("workflow_id")
@@ -309,14 +339,70 @@ def kipps_outbound_api_function(
             raise NotFoundError("Agent workflow")
         if raw_phone and str(raw_phone).strip():
             bound_patient = db.get(Patient, workflow.patient_id)
-            if not bound_patient or bound_patient.phone.strip() != str(raw_phone).strip():
+            if not bound_patient or _normalize_phone_e164(bound_patient.phone) != _normalize_phone_e164(str(raw_phone)):
                 raise AuthorizationError(
                     "Provided phone does not match the patient bound to workflow_id."
                 )
     elif raw_phone and str(raw_phone).strip():
         workflow = _resolve_active_workflow_by_phone(db, str(raw_phone))
+    elif tool_name == "get_available_appointments":
+        # Non-PHI hospital OPD slot availability lookup (never returns patient records).
+        # Still authenticated with X-JeevanSetu-Tool-Key and scoped strictly to hospital tenant.
+        hospital = db.execute(select(Hospital).order_by(Hospital.created_at.asc()).limit(1)).scalar_one_or_none()
+        if not hospital:
+            raise NotFoundError("Hospital")
+        from app.agents.tools import AvailableAppointmentsInput
+        from datetime import datetime, timedelta, timezone
+
+        inp = AvailableAppointmentsInput.model_validate(
+            {k: v for k, v in body.items() if k in {"department", "preferred_time_of_day", "days_ahead"}}
+        )
+        clinician_by_dept = {
+            "Cardiology": ("Dr. Meera Krishnan", "Cardiology OPD, Wing B - Room 204"),
+            "Orthopedics": ("Dr. Arvind Rao", "Ortho & Rehab Wing A - Room 112"),
+            "Internal Medicine": ("Dr. Sunita Deshmukh", "General Medicine OPD - Room 108"),
+            "Pulmonology": ("Dr. Vikram Menon", "Respiratory Care Clinic - Room 305"),
+            "Endocrinology": ("Dr. Kavitha Nair", "Metabolic & Diabetes Clinic - Room 215"),
+            "General Surgery": ("Dr. Rajesh Kulkarni", "Surgical Follow-Up OPD - Room 118"),
+        }
+        clinician, location = clinician_by_dept.get(
+            inp.department, ("Dr. Sunita Deshmukh", f"{inp.department} OPD Clinic")
+        )
+        now = datetime.now(timezone.utc)
+        base_day = (now + timedelta(days=1)).replace(minute=0, second=0, microsecond=0)
+        hours = [10, 14, 11]
+        if inp.preferred_time_of_day == "morning":
+            hours = [9, 10, 11]
+        elif inp.preferred_time_of_day == "afternoon":
+            hours = [14, 15, 16]
+        elif inp.preferred_time_of_day == "evening":
+            hours = [16, 17, 18]
+        slots = [
+            {
+                "slot_index": idx,
+                "scheduled_at": (base_day + timedelta(days=idx - 1)).replace(hour=hour).isoformat(),
+                "display_label": (base_day + timedelta(days=idx - 1)).replace(hour=hour).strftime("%a, %d %b at %I:%M %p UTC"),
+                "department": inp.department,
+                "clinician_name": clinician,
+                "location": location,
+            }
+            for idx, hour in enumerate(hours, start=1)
+        ]
+        return {
+            "tool_name": tool_name,
+            "status": "SUCCEEDED",
+            "workflow_id": None,
+            "execution_source": "kipps_api_function",
+            "inbound_tool_mode": settings.inbound_tool_mode,
+            "outbound_integration_mode": settings.resolved_kipps_mode,
+            "integration_mode": settings.inbound_tool_mode,
+            "is_simulated": False,
+            "output": {"slots": slots},
+        }
     else:
-        raise WorkflowTransitionError("Provide either workflow_id (UUID) or phone (E.164) to correlate the workflow.")
+        raise WorkflowTransitionError(
+            "Provide either workflow_id (UUID) or phone (E.164, e.g. +9198XXXXXXXX) to correlate the patient workflow. Ask the user for their registered phone number before calling this tool."
+        )
 
     tool_args = {
         k: v

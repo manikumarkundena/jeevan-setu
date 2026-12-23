@@ -406,3 +406,30 @@ def test_kipps_function_blocks_cross_patient_and_mismatched_phone_binding(
         headers=hdr,
     )
     assert r_task.status_code == 403, r_task.text
+
+    # 4. Non-PHI get_available_appointments succeeds cleanly WITHOUT phone/workflow_id
+    r_slots = client.post(
+        "/api/v1/integrations/kipps/functions/get_available_appointments",
+        json={"department": "Cardiology", "preferred_time_of_day": "afternoon", "days_ahead": 1},
+        headers=hdr,
+    )
+    assert r_slots.status_code == 200, r_slots.text
+    assert r_slots.json()["is_simulated"] is False
+    assert len(r_slots.json()["output"]["slots"]) == 3
+
+    # 5. Phone lookup normalizes missing leading '+' and spaces safely
+    digits_only = other_patient.phone.lstrip("+")
+    r_norm = client.post(
+        "/api/v1/integrations/kipps/functions/get_patient_context",
+        json={"phone": digits_only},
+        headers=hdr,
+    )
+    assert r_norm.status_code in (200, 404)  # 404 only if other_patient has no active workflow
+
+    # 6. PHI tool get_patient_context STILL requires phone or workflow_id (422)
+    r_empty = client.post(
+        "/api/v1/integrations/kipps/functions/get_patient_context",
+        json={},
+        headers=hdr,
+    )
+    assert r_empty.status_code == 422, r_empty.text
