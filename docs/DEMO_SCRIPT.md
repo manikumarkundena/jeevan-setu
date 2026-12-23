@@ -5,7 +5,7 @@
 **Revised Deadline:** December 23, 2026, 11:59 PM IST  
 **Tagline:** *Beyond reminders. Towards resolution.*
 
-> **Demo Integrity Note:** Use **synthetic patient records only** (`is_synthetic=true`). Clearly label whether outbound campaign triggers run in `local_simulator` mode or `kipps_live` mode — `/api/v1/health/ready` reports inbound API functions and outbound campaigns **independently**.
+> **Demo Integrity Note:** Use **synthetic patient records only** (`is_synthetic=true`). On **Dec 23, 2026 at 17:12 IST (`11:42 UTC`)**, **4 live Kipps.AI WhatsApp → Render → Neon PostgreSQL 16 API functions succeeded in a single conversation** (`get_patient_context` 17ms, `get_pending_tasks` 15ms, `get_available_appointments` 10ms, `request_appointment_booking` 22ms → `PENDING_APPROVAL`, **0 duplicates**), plus live native **`assign_to_human_agent`** handoff (`13:26 IST`, switched to `MANUAL`). Outbound proactive campaigns remain honestly labeled **`local_simulator`** (`KIPPS_WEBHOOK_TRIGGER_URL` unconfigured).
 
 ---
 
